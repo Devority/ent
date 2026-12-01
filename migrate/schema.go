@@ -200,6 +200,27 @@ var (
 			},
 		},
 	}
+	// FirewallsColumns holds the columns for the "firewalls" table.
+	FirewallsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "name", Type: field.TypeString},
+		{Name: "is_active", Type: field.TypeBool},
+		{Name: "agent_firewall", Type: field.TypeString, Unique: true},
+	}
+	// FirewallsTable holds the schema information for the "firewalls" table.
+	FirewallsTable = &schema.Table{
+		Name:       "firewalls",
+		Columns:    FirewallsColumns,
+		PrimaryKey: []*schema.Column{FirewallsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "firewalls_agents_firewall",
+				Columns:    []*schema.Column{FirewallsColumns[3]},
+				RefColumns: []*schema.Column{AgentsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+	}
 	// LogicalDisksColumns holds the columns for the "logical_disks" table.
 	LogicalDisksColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt, Increment: true},
@@ -1258,6 +1279,7 @@ var (
 		CertificatesTable,
 		ComputersTable,
 		DeploymentsTable,
+		FirewallsTable,
 		LogicalDisksTable,
 		MemorySlotsTable,
 		MetadataTable,
@@ -1304,6 +1326,7 @@ func init() {
 	AppsTable.ForeignKeys[0].RefTable = AgentsTable
 	ComputersTable.ForeignKeys[0].RefTable = AgentsTable
 	DeploymentsTable.ForeignKeys[0].RefTable = AgentsTable
+	FirewallsTable.ForeignKeys[0].RefTable = AgentsTable
 	LogicalDisksTable.ForeignKeys[0].RefTable = AgentsTable
 	MemorySlotsTable.ForeignKeys[0].RefTable = AgentsTable
 	MetadataTable.ForeignKeys[0].RefTable = AgentsTable
