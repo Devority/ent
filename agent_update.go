@@ -33,6 +33,7 @@ import (
 	"github.com/open-uem/ent/site"
 	"github.com/open-uem/ent/systemupdate"
 	"github.com/open-uem/ent/tag"
+	"github.com/open-uem/ent/tpm"
 	"github.com/open-uem/ent/update"
 	"github.com/open-uem/ent/wingetconfigexclusion"
 )
@@ -716,6 +717,25 @@ func (au *AgentUpdate) SetFirewall(f *Firewall) *AgentUpdate {
 	return au.SetFirewallID(f.ID)
 }
 
+// SetTpmID sets the "tpm" edge to the TPM entity by ID.
+func (au *AgentUpdate) SetTpmID(id int) *AgentUpdate {
+	au.mutation.SetTpmID(id)
+	return au
+}
+
+// SetNillableTpmID sets the "tpm" edge to the TPM entity by ID if the given value is not nil.
+func (au *AgentUpdate) SetNillableTpmID(id *int) *AgentUpdate {
+	if id != nil {
+		au = au.SetTpmID(*id)
+	}
+	return au
+}
+
+// SetTpm sets the "tpm" edge to the TPM entity.
+func (au *AgentUpdate) SetTpm(t *TPM) *AgentUpdate {
+	return au.SetTpmID(t.ID)
+}
+
 // AddLogicaldiskIDs adds the "logicaldisks" edge to the LogicalDisk entity by IDs.
 func (au *AgentUpdate) AddLogicaldiskIDs(ids ...int) *AgentUpdate {
 	au.mutation.AddLogicaldiskIDs(ids...)
@@ -1011,6 +1031,12 @@ func (au *AgentUpdate) ClearAntivirus() *AgentUpdate {
 // ClearFirewall clears the "firewall" edge to the Firewall entity.
 func (au *AgentUpdate) ClearFirewall() *AgentUpdate {
 	au.mutation.ClearFirewall()
+	return au
+}
+
+// ClearTpm clears the "tpm" edge to the TPM entity.
+func (au *AgentUpdate) ClearTpm() *AgentUpdate {
+	au.mutation.ClearTpm()
 	return au
 }
 
@@ -1714,6 +1740,35 @@ func (au *AgentUpdate) sqlSave(ctx context.Context) (n int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(firewall.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if au.mutation.TpmCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   agent.TpmTable,
+			Columns: []string{agent.TpmColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(tpm.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := au.mutation.TpmIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   agent.TpmTable,
+			Columns: []string{agent.TpmColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(tpm.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {
@@ -3141,6 +3196,25 @@ func (auo *AgentUpdateOne) SetFirewall(f *Firewall) *AgentUpdateOne {
 	return auo.SetFirewallID(f.ID)
 }
 
+// SetTpmID sets the "tpm" edge to the TPM entity by ID.
+func (auo *AgentUpdateOne) SetTpmID(id int) *AgentUpdateOne {
+	auo.mutation.SetTpmID(id)
+	return auo
+}
+
+// SetNillableTpmID sets the "tpm" edge to the TPM entity by ID if the given value is not nil.
+func (auo *AgentUpdateOne) SetNillableTpmID(id *int) *AgentUpdateOne {
+	if id != nil {
+		auo = auo.SetTpmID(*id)
+	}
+	return auo
+}
+
+// SetTpm sets the "tpm" edge to the TPM entity.
+func (auo *AgentUpdateOne) SetTpm(t *TPM) *AgentUpdateOne {
+	return auo.SetTpmID(t.ID)
+}
+
 // AddLogicaldiskIDs adds the "logicaldisks" edge to the LogicalDisk entity by IDs.
 func (auo *AgentUpdateOne) AddLogicaldiskIDs(ids ...int) *AgentUpdateOne {
 	auo.mutation.AddLogicaldiskIDs(ids...)
@@ -3436,6 +3510,12 @@ func (auo *AgentUpdateOne) ClearAntivirus() *AgentUpdateOne {
 // ClearFirewall clears the "firewall" edge to the Firewall entity.
 func (auo *AgentUpdateOne) ClearFirewall() *AgentUpdateOne {
 	auo.mutation.ClearFirewall()
+	return auo
+}
+
+// ClearTpm clears the "tpm" edge to the TPM entity.
+func (auo *AgentUpdateOne) ClearTpm() *AgentUpdateOne {
+	auo.mutation.ClearTpm()
 	return auo
 }
 
@@ -4169,6 +4249,35 @@ func (auo *AgentUpdateOne) sqlSave(ctx context.Context) (_node *Agent, err error
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(firewall.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if auo.mutation.TpmCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   agent.TpmTable,
+			Columns: []string{agent.TpmColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(tpm.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := auo.mutation.TpmIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   agent.TpmTable,
+			Columns: []string{agent.TpmColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(tpm.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {

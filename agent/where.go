@@ -1835,6 +1835,29 @@ func HasFirewallWith(preds ...predicate.Firewall) predicate.Agent {
 	})
 }
 
+// HasTpm applies the HasEdge predicate on the "tpm" edge.
+func HasTpm() predicate.Agent {
+	return predicate.Agent(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, false, TpmTable, TpmColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasTpmWith applies the HasEdge predicate on the "tpm" edge with a given conditions (other predicates).
+func HasTpmWith(preds ...predicate.TPM) predicate.Agent {
+	return predicate.Agent(func(s *sql.Selector) {
+		step := newTpmStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasLogicaldisks applies the HasEdge predicate on the "logicaldisks" edge.
 func HasLogicaldisks() predicate.Agent {
 	return predicate.Agent(func(s *sql.Selector) {

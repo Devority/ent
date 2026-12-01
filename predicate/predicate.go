@@ -102,6 +102,9 @@ type SoftwarePackage func(*sql.Selector)
 // SystemUpdate is the predicate function for systemupdate builders.
 type SystemUpdate func(*sql.Selector)
 
+// TPM is the predicate function for tpm builders.
+type TPM func(*sql.Selector)
+
 // Tag is the predicate function for tag builders.
 type Tag func(*sql.Selector)
 

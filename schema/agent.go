@@ -60,6 +60,7 @@ func (Agent) Edges() []ent.Edge {
 		edge.To("systemupdate", SystemUpdate.Type).Unique().Annotations(entsql.Annotation{OnDelete: entsql.Cascade}),
 		edge.To("antivirus", Antivirus.Type).Unique().Annotations(entsql.Annotation{OnDelete: entsql.Cascade}),
 		edge.To("firewall", Firewall.Type).Unique().Annotations(entsql.Annotation{OnDelete: entsql.Cascade}),
+		edge.To("tpm", TPM.Type).Unique().Annotations(entsql.Annotation{OnDelete: entsql.Cascade}),
 		edge.To("logicaldisks", LogicalDisk.Type).Annotations(entsql.Annotation{OnDelete: entsql.Cascade}),
 		edge.To("apps", App.Type).Annotations(entsql.Annotation{OnDelete: entsql.Cascade}),
 		edge.To("monitors", Monitor.Type).Annotations(entsql.Annotation{OnDelete: entsql.Cascade}),

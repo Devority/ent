@@ -33,6 +33,7 @@ import (
 	"github.com/open-uem/ent/site"
 	"github.com/open-uem/ent/systemupdate"
 	"github.com/open-uem/ent/tag"
+	"github.com/open-uem/ent/tpm"
 	"github.com/open-uem/ent/update"
 	"github.com/open-uem/ent/wingetconfigexclusion"
 )
@@ -548,6 +549,25 @@ func (ac *AgentCreate) SetNillableFirewallID(id *int) *AgentCreate {
 // SetFirewall sets the "firewall" edge to the Firewall entity.
 func (ac *AgentCreate) SetFirewall(f *Firewall) *AgentCreate {
 	return ac.SetFirewallID(f.ID)
+}
+
+// SetTpmID sets the "tpm" edge to the TPM entity by ID.
+func (ac *AgentCreate) SetTpmID(id int) *AgentCreate {
+	ac.mutation.SetTpmID(id)
+	return ac
+}
+
+// SetNillableTpmID sets the "tpm" edge to the TPM entity by ID if the given value is not nil.
+func (ac *AgentCreate) SetNillableTpmID(id *int) *AgentCreate {
+	if id != nil {
+		ac = ac.SetTpmID(*id)
+	}
+	return ac
+}
+
+// SetTpm sets the "tpm" edge to the TPM entity.
+func (ac *AgentCreate) SetTpm(t *TPM) *AgentCreate {
+	return ac.SetTpmID(t.ID)
 }
 
 // AddLogicaldiskIDs adds the "logicaldisks" edge to the LogicalDisk entity by IDs.
@@ -1217,6 +1237,22 @@ func (ac *AgentCreate) createSpec() (*Agent, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(firewall.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := ac.mutation.TpmIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   agent.TpmTable,
+			Columns: []string{agent.TpmColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(tpm.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {

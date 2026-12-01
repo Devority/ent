@@ -839,6 +839,30 @@ var (
 			},
 		},
 	}
+	// TpMsColumns holds the columns for the "tp_ms" table.
+	TpMsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "is_present", Type: field.TypeBool},
+		{Name: "is_activated", Type: field.TypeBool},
+		{Name: "is_enabled", Type: field.TypeBool},
+		{Name: "is_owned", Type: field.TypeBool},
+		{Name: "version", Type: field.TypeString},
+		{Name: "agent_tpm", Type: field.TypeString, Unique: true},
+	}
+	// TpMsTable holds the schema information for the "tp_ms" table.
+	TpMsTable = &schema.Table{
+		Name:       "tp_ms",
+		Columns:    TpMsColumns,
+		PrimaryKey: []*schema.Column{TpMsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "tp_ms_agents_tpm",
+				Columns:    []*schema.Column{TpMsColumns[6]},
+				RefColumns: []*schema.Column{AgentsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+	}
 	// TagsColumns holds the columns for the "tags" table.
 	TagsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt, Increment: true},
@@ -1304,6 +1328,7 @@ var (
 		SitesTable,
 		SoftwarePackagesTable,
 		SystemUpdatesTable,
+		TpMsTable,
 		TagsTable,
 		TasksTable,
 		TaskReportsTable,
@@ -1347,6 +1372,7 @@ func init() {
 	SharesTable.ForeignKeys[0].RefTable = AgentsTable
 	SitesTable.ForeignKeys[0].RefTable = TenantsTable
 	SystemUpdatesTable.ForeignKeys[0].RefTable = AgentsTable
+	TpMsTable.ForeignKeys[0].RefTable = AgentsTable
 	TagsTable.ForeignKeys[0].RefTable = TagsTable
 	TagsTable.ForeignKeys[1].RefTable = TasksTable
 	TagsTable.ForeignKeys[2].RefTable = TenantsTable

@@ -34,6 +34,7 @@ import (
 	"github.com/open-uem/ent/site"
 	"github.com/open-uem/ent/systemupdate"
 	"github.com/open-uem/ent/tag"
+	"github.com/open-uem/ent/tpm"
 	"github.com/open-uem/ent/update"
 	"github.com/open-uem/ent/wingetconfigexclusion"
 )
@@ -50,6 +51,7 @@ type AgentQuery struct {
 	withSystemupdate        *SystemUpdateQuery
 	withAntivirus           *AntivirusQuery
 	withFirewall            *FirewallQuery
+	withTpm                 *TPMQuery
 	withLogicaldisks        *LogicalDiskQuery
 	withApps                *AppQuery
 	withMonitors            *MonitorQuery
@@ -208,6 +210,28 @@ func (aq *AgentQuery) QueryFirewall() *FirewallQuery {
 			sqlgraph.From(agent.Table, agent.FieldID, selector),
 			sqlgraph.To(firewall.Table, firewall.FieldID),
 			sqlgraph.Edge(sqlgraph.O2O, false, agent.FirewallTable, agent.FirewallColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(aq.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryTpm chains the current query on the "tpm" edge.
+func (aq *AgentQuery) QueryTpm() *TPMQuery {
+	query := (&TPMClient{config: aq.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := aq.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := aq.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(agent.Table, agent.FieldID, selector),
+			sqlgraph.To(tpm.Table, tpm.FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, false, agent.TpmTable, agent.TpmColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(aq.driver.Dialect(), step)
 		return fromU, nil
@@ -786,6 +810,7 @@ func (aq *AgentQuery) Clone() *AgentQuery {
 		withSystemupdate:        aq.withSystemupdate.Clone(),
 		withAntivirus:           aq.withAntivirus.Clone(),
 		withFirewall:            aq.withFirewall.Clone(),
+		withTpm:                 aq.withTpm.Clone(),
 		withLogicaldisks:        aq.withLogicaldisks.Clone(),
 		withApps:                aq.withApps.Clone(),
 		withMonitors:            aq.withMonitors.Clone(),
@@ -862,6 +887,17 @@ func (aq *AgentQuery) WithFirewall(opts ...func(*FirewallQuery)) *AgentQuery {
 		opt(query)
 	}
 	aq.withFirewall = query
+	return aq
+}
+
+// WithTpm tells the query-builder to eager-load the nodes that are connected to
+// the "tpm" edge. The optional arguments are used to configure the query builder of the edge.
+func (aq *AgentQuery) WithTpm(opts ...func(*TPMQuery)) *AgentQuery {
+	query := (&TPMClient{config: aq.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	aq.withTpm = query
 	return aq
 }
 
@@ -1131,12 +1167,13 @@ func (aq *AgentQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Agent,
 		nodes       = []*Agent{}
 		withFKs     = aq.withFKs
 		_spec       = aq.querySpec()
-		loadedTypes = [22]bool{
+		loadedTypes = [23]bool{
 			aq.withComputer != nil,
 			aq.withOperatingsystem != nil,
 			aq.withSystemupdate != nil,
 			aq.withAntivirus != nil,
 			aq.withFirewall != nil,
+			aq.withTpm != nil,
 			aq.withLogicaldisks != nil,
 			aq.withApps != nil,
 			aq.withMonitors != nil,
@@ -1210,6 +1247,12 @@ func (aq *AgentQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Agent,
 	if query := aq.withFirewall; query != nil {
 		if err := aq.loadFirewall(ctx, query, nodes, nil,
 			func(n *Agent, e *Firewall) { n.Edges.Firewall = e }); err != nil {
+			return nil, err
+		}
+	}
+	if query := aq.withTpm; query != nil {
+		if err := aq.loadTpm(ctx, query, nodes, nil,
+			func(n *Agent, e *TPM) { n.Edges.Tpm = e }); err != nil {
 			return nil, err
 		}
 	}
@@ -1470,6 +1513,34 @@ func (aq *AgentQuery) loadFirewall(ctx context.Context, query *FirewallQuery, no
 		node, ok := nodeids[*fk]
 		if !ok {
 			return fmt.Errorf(`unexpected referenced foreign-key "agent_firewall" returned %v for node %v`, *fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (aq *AgentQuery) loadTpm(ctx context.Context, query *TPMQuery, nodes []*Agent, init func(*Agent), assign func(*Agent, *TPM)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[string]*Agent)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+	}
+	query.withFKs = true
+	query.Where(predicate.TPM(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(agent.TpmColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.agent_tpm
+		if fk == nil {
+			return fmt.Errorf(`foreign-key "agent_tpm" is nil for node %v`, n.ID)
+		}
+		node, ok := nodeids[*fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "agent_tpm" returned %v for node %v`, *fk, n.ID)
 		}
 		assign(node, n)
 	}
