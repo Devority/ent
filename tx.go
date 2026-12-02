@@ -30,6 +30,8 @@ type Tx struct {
 	Firewall *FirewallClient
 	// GraphicsCard is the client for interacting with the GraphicsCard builders.
 	GraphicsCard *GraphicsCardClient
+	// LoggedOnUser is the client for interacting with the LoggedOnUser builders.
+	LoggedOnUser *LoggedOnUserClient
 	// LogicalDisk is the client for interacting with the LogicalDisk builders.
 	LogicalDisk *LogicalDiskClient
 	// MemorySlot is the client for interacting with the MemorySlot builders.
@@ -234,6 +236,7 @@ func (tx *Tx) init() {
 	tx.Deployment = NewDeploymentClient(tx.config)
 	tx.Firewall = NewFirewallClient(tx.config)
 	tx.GraphicsCard = NewGraphicsCardClient(tx.config)
+	tx.LoggedOnUser = NewLoggedOnUserClient(tx.config)
 	tx.LogicalDisk = NewLogicalDiskClient(tx.config)
 	tx.MemorySlot = NewMemorySlotClient(tx.config)
 	tx.Metadata = NewMetadataClient(tx.config)

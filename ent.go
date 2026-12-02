@@ -21,6 +21,7 @@ import (
 	"github.com/open-uem/ent/deployment"
 	"github.com/open-uem/ent/firewall"
 	"github.com/open-uem/ent/graphicscard"
+	"github.com/open-uem/ent/loggedonuser"
 	"github.com/open-uem/ent/logicaldisk"
 	"github.com/open-uem/ent/memoryslot"
 	"github.com/open-uem/ent/metadata"
@@ -122,6 +123,7 @@ func checkColumn(table, column string) error {
 			deployment.Table:            deployment.ValidColumn,
 			firewall.Table:              firewall.ValidColumn,
 			graphicscard.Table:          graphicscard.ValidColumn,
+			loggedonuser.Table:          loggedonuser.ValidColumn,
 			logicaldisk.Table:           logicaldisk.ValidColumn,
 			memoryslot.Table:            memoryslot.ValidColumn,
 			metadata.Table:              metadata.ValidColumn,

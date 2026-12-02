@@ -244,6 +244,34 @@ var (
 			},
 		},
 	}
+	// LoggedOnUsersColumns holds the columns for the "logged_on_users" table.
+	LoggedOnUsersColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "name", Type: field.TypeString, Nullable: true},
+		{Name: "last_logon", Type: field.TypeTime, Nullable: true},
+		{Name: "agent_loggedonusers", Type: field.TypeString},
+	}
+	// LoggedOnUsersTable holds the schema information for the "logged_on_users" table.
+	LoggedOnUsersTable = &schema.Table{
+		Name:       "logged_on_users",
+		Columns:    LoggedOnUsersColumns,
+		PrimaryKey: []*schema.Column{LoggedOnUsersColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "logged_on_users_agents_loggedonusers",
+				Columns:    []*schema.Column{LoggedOnUsersColumns[3]},
+				RefColumns: []*schema.Column{AgentsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "loggedonuser_name_agent_loggedonusers",
+				Unique:  true,
+				Columns: []*schema.Column{LoggedOnUsersColumns[1], LoggedOnUsersColumns[3]},
+			},
+		},
+	}
 	// LogicalDisksColumns holds the columns for the "logical_disks" table.
 	LogicalDisksColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt, Increment: true},
@@ -1328,6 +1356,7 @@ var (
 		DeploymentsTable,
 		FirewallsTable,
 		GraphicsCardsTable,
+		LoggedOnUsersTable,
 		LogicalDisksTable,
 		MemorySlotsTable,
 		MetadataTable,
@@ -1377,6 +1406,7 @@ func init() {
 	DeploymentsTable.ForeignKeys[0].RefTable = AgentsTable
 	FirewallsTable.ForeignKeys[0].RefTable = AgentsTable
 	GraphicsCardsTable.ForeignKeys[0].RefTable = AgentsTable
+	LoggedOnUsersTable.ForeignKeys[0].RefTable = AgentsTable
 	LogicalDisksTable.ForeignKeys[0].RefTable = AgentsTable
 	MemorySlotsTable.ForeignKeys[0].RefTable = AgentsTable
 	MetadataTable.ForeignKeys[0].RefTable = AgentsTable

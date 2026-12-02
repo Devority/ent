@@ -33,6 +33,9 @@ type Firewall func(*sql.Selector)
 // GraphicsCard is the predicate function for graphicscard builders.
 type GraphicsCard func(*sql.Selector)
 
+// LoggedOnUser is the predicate function for loggedonuser builders.
+type LoggedOnUser func(*sql.Selector)
+
 // LogicalDisk is the predicate function for logicaldisk builders.
 type LogicalDisk func(*sql.Selector)
 

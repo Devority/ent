@@ -93,6 +93,8 @@ const (
 	EdgeApps = "apps"
 	// EdgeMonitors holds the string denoting the monitors edge name in mutations.
 	EdgeMonitors = "monitors"
+	// EdgeLoggedonusers holds the string denoting the loggedonusers edge name in mutations.
+	EdgeLoggedonusers = "loggedonusers"
 	// EdgeGraphicscards holds the string denoting the graphicscards edge name in mutations.
 	EdgeGraphicscards = "graphicscards"
 	// EdgeShares holds the string denoting the shares edge name in mutations.
@@ -141,6 +143,8 @@ const (
 	AppFieldID = "id"
 	// MonitorFieldID holds the string denoting the ID field of the Monitor.
 	MonitorFieldID = "id"
+	// LoggedOnUserFieldID holds the string denoting the ID field of the LoggedOnUser.
+	LoggedOnUserFieldID = "id"
 	// GraphicsCardFieldID holds the string denoting the ID field of the GraphicsCard.
 	GraphicsCardFieldID = "id"
 	// ShareFieldID holds the string denoting the ID field of the Share.
@@ -236,6 +240,13 @@ const (
 	MonitorsInverseTable = "monitors"
 	// MonitorsColumn is the table column denoting the monitors relation/edge.
 	MonitorsColumn = "agent_monitors"
+	// LoggedonusersTable is the table that holds the loggedonusers relation/edge.
+	LoggedonusersTable = "logged_on_users"
+	// LoggedonusersInverseTable is the table name for the LoggedOnUser entity.
+	// It exists in this package in order to avoid circular dependency with the "loggedonuser" package.
+	LoggedonusersInverseTable = "logged_on_users"
+	// LoggedonusersColumn is the table column denoting the loggedonusers relation/edge.
+	LoggedonusersColumn = "agent_loggedonusers"
 	// GraphicscardsTable is the table that holds the graphicscards relation/edge.
 	GraphicscardsTable = "graphics_cards"
 	// GraphicscardsInverseTable is the table name for the GraphicsCard entity.
@@ -758,6 +769,20 @@ func ByMonitors(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
+// ByLoggedonusersCount orders the results by loggedonusers count.
+func ByLoggedonusersCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newLoggedonusersStep(), opts...)
+	}
+}
+
+// ByLoggedonusers orders the results by loggedonusers terms.
+func ByLoggedonusers(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newLoggedonusersStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByGraphicscardsCount orders the results by graphicscards count.
 func ByGraphicscardsCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -1014,6 +1039,13 @@ func newMonitorsStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(MonitorsInverseTable, MonitorFieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, MonitorsTable, MonitorsColumn),
+	)
+}
+func newLoggedonusersStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(LoggedonusersInverseTable, LoggedOnUserFieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, LoggedonusersTable, LoggedonusersColumn),
 	)
 }
 func newGraphicscardsStep() *sqlgraph.Step {
