@@ -105,6 +105,18 @@ func (f FirewallFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, er
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.FirewallMutation", m)
 }
 
+// The GraphicsCardFunc type is an adapter to allow the use of ordinary
+// function as GraphicsCard mutator.
+type GraphicsCardFunc func(context.Context, *ent.GraphicsCardMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f GraphicsCardFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.GraphicsCardMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.GraphicsCardMutation", m)
+}
+
 // The LogicalDiskFunc type is an adapter to allow the use of ordinary
 // function as LogicalDisk mutator.
 type LogicalDiskFunc func(context.Context, *ent.LogicalDiskMutation) (ent.Value, error)

@@ -17,6 +17,7 @@ import (
 	"github.com/open-uem/ent/computer"
 	"github.com/open-uem/ent/deployment"
 	"github.com/open-uem/ent/firewall"
+	"github.com/open-uem/ent/graphicscard"
 	"github.com/open-uem/ent/logicaldisk"
 	"github.com/open-uem/ent/memoryslot"
 	"github.com/open-uem/ent/metadata"
@@ -781,6 +782,21 @@ func (au *AgentUpdate) AddMonitors(m ...*Monitor) *AgentUpdate {
 	return au.AddMonitorIDs(ids...)
 }
 
+// AddGraphicscardIDs adds the "graphicscards" edge to the GraphicsCard entity by IDs.
+func (au *AgentUpdate) AddGraphicscardIDs(ids ...int) *AgentUpdate {
+	au.mutation.AddGraphicscardIDs(ids...)
+	return au
+}
+
+// AddGraphicscards adds the "graphicscards" edges to the GraphicsCard entity.
+func (au *AgentUpdate) AddGraphicscards(g ...*GraphicsCard) *AgentUpdate {
+	ids := make([]int, len(g))
+	for i := range g {
+		ids[i] = g[i].ID
+	}
+	return au.AddGraphicscardIDs(ids...)
+}
+
 // AddShareIDs adds the "shares" edge to the Share entity by IDs.
 func (au *AgentUpdate) AddShareIDs(ids ...int) *AgentUpdate {
 	au.mutation.AddShareIDs(ids...)
@@ -1101,6 +1117,27 @@ func (au *AgentUpdate) RemoveMonitors(m ...*Monitor) *AgentUpdate {
 		ids[i] = m[i].ID
 	}
 	return au.RemoveMonitorIDs(ids...)
+}
+
+// ClearGraphicscards clears all "graphicscards" edges to the GraphicsCard entity.
+func (au *AgentUpdate) ClearGraphicscards() *AgentUpdate {
+	au.mutation.ClearGraphicscards()
+	return au
+}
+
+// RemoveGraphicscardIDs removes the "graphicscards" edge to GraphicsCard entities by IDs.
+func (au *AgentUpdate) RemoveGraphicscardIDs(ids ...int) *AgentUpdate {
+	au.mutation.RemoveGraphicscardIDs(ids...)
+	return au
+}
+
+// RemoveGraphicscards removes "graphicscards" edges to GraphicsCard entities.
+func (au *AgentUpdate) RemoveGraphicscards(g ...*GraphicsCard) *AgentUpdate {
+	ids := make([]int, len(g))
+	for i := range g {
+		ids[i] = g[i].ID
+	}
+	return au.RemoveGraphicscardIDs(ids...)
 }
 
 // ClearShares clears all "shares" edges to the Share entity.
@@ -1904,6 +1941,51 @@ func (au *AgentUpdate) sqlSave(ctx context.Context) (n int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(monitor.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if au.mutation.GraphicscardsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   agent.GraphicscardsTable,
+			Columns: []string{agent.GraphicscardsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(graphicscard.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := au.mutation.RemovedGraphicscardsIDs(); len(nodes) > 0 && !au.mutation.GraphicscardsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   agent.GraphicscardsTable,
+			Columns: []string{agent.GraphicscardsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(graphicscard.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := au.mutation.GraphicscardsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   agent.GraphicscardsTable,
+			Columns: []string{agent.GraphicscardsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(graphicscard.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {
@@ -3260,6 +3342,21 @@ func (auo *AgentUpdateOne) AddMonitors(m ...*Monitor) *AgentUpdateOne {
 	return auo.AddMonitorIDs(ids...)
 }
 
+// AddGraphicscardIDs adds the "graphicscards" edge to the GraphicsCard entity by IDs.
+func (auo *AgentUpdateOne) AddGraphicscardIDs(ids ...int) *AgentUpdateOne {
+	auo.mutation.AddGraphicscardIDs(ids...)
+	return auo
+}
+
+// AddGraphicscards adds the "graphicscards" edges to the GraphicsCard entity.
+func (auo *AgentUpdateOne) AddGraphicscards(g ...*GraphicsCard) *AgentUpdateOne {
+	ids := make([]int, len(g))
+	for i := range g {
+		ids[i] = g[i].ID
+	}
+	return auo.AddGraphicscardIDs(ids...)
+}
+
 // AddShareIDs adds the "shares" edge to the Share entity by IDs.
 func (auo *AgentUpdateOne) AddShareIDs(ids ...int) *AgentUpdateOne {
 	auo.mutation.AddShareIDs(ids...)
@@ -3580,6 +3677,27 @@ func (auo *AgentUpdateOne) RemoveMonitors(m ...*Monitor) *AgentUpdateOne {
 		ids[i] = m[i].ID
 	}
 	return auo.RemoveMonitorIDs(ids...)
+}
+
+// ClearGraphicscards clears all "graphicscards" edges to the GraphicsCard entity.
+func (auo *AgentUpdateOne) ClearGraphicscards() *AgentUpdateOne {
+	auo.mutation.ClearGraphicscards()
+	return auo
+}
+
+// RemoveGraphicscardIDs removes the "graphicscards" edge to GraphicsCard entities by IDs.
+func (auo *AgentUpdateOne) RemoveGraphicscardIDs(ids ...int) *AgentUpdateOne {
+	auo.mutation.RemoveGraphicscardIDs(ids...)
+	return auo
+}
+
+// RemoveGraphicscards removes "graphicscards" edges to GraphicsCard entities.
+func (auo *AgentUpdateOne) RemoveGraphicscards(g ...*GraphicsCard) *AgentUpdateOne {
+	ids := make([]int, len(g))
+	for i := range g {
+		ids[i] = g[i].ID
+	}
+	return auo.RemoveGraphicscardIDs(ids...)
 }
 
 // ClearShares clears all "shares" edges to the Share entity.
@@ -4413,6 +4531,51 @@ func (auo *AgentUpdateOne) sqlSave(ctx context.Context) (_node *Agent, err error
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(monitor.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if auo.mutation.GraphicscardsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   agent.GraphicscardsTable,
+			Columns: []string{agent.GraphicscardsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(graphicscard.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := auo.mutation.RemovedGraphicscardsIDs(); len(nodes) > 0 && !auo.mutation.GraphicscardsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   agent.GraphicscardsTable,
+			Columns: []string{agent.GraphicscardsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(graphicscard.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := auo.mutation.GraphicscardsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   agent.GraphicscardsTable,
+			Columns: []string{agent.GraphicscardsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(graphicscard.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {

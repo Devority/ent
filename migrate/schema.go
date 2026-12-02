@@ -221,6 +221,29 @@ var (
 			},
 		},
 	}
+	// GraphicsCardsColumns holds the columns for the "graphics_cards" table.
+	GraphicsCardsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "model", Type: field.TypeString, Nullable: true},
+		{Name: "vendor", Type: field.TypeString, Nullable: true},
+		{Name: "memory", Type: field.TypeString, Nullable: true},
+		{Name: "driver_version", Type: field.TypeString, Nullable: true},
+		{Name: "agent_graphicscards", Type: field.TypeString},
+	}
+	// GraphicsCardsTable holds the schema information for the "graphics_cards" table.
+	GraphicsCardsTable = &schema.Table{
+		Name:       "graphics_cards",
+		Columns:    GraphicsCardsColumns,
+		PrimaryKey: []*schema.Column{GraphicsCardsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "graphics_cards_agents_graphicscards",
+				Columns:    []*schema.Column{GraphicsCardsColumns[5]},
+				RefColumns: []*schema.Column{AgentsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+	}
 	// LogicalDisksColumns holds the columns for the "logical_disks" table.
 	LogicalDisksColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt, Increment: true},
@@ -1304,6 +1327,7 @@ var (
 		ComputersTable,
 		DeploymentsTable,
 		FirewallsTable,
+		GraphicsCardsTable,
 		LogicalDisksTable,
 		MemorySlotsTable,
 		MetadataTable,
@@ -1352,6 +1376,7 @@ func init() {
 	ComputersTable.ForeignKeys[0].RefTable = AgentsTable
 	DeploymentsTable.ForeignKeys[0].RefTable = AgentsTable
 	FirewallsTable.ForeignKeys[0].RefTable = AgentsTable
+	GraphicsCardsTable.ForeignKeys[0].RefTable = AgentsTable
 	LogicalDisksTable.ForeignKeys[0].RefTable = AgentsTable
 	MemorySlotsTable.ForeignKeys[0].RefTable = AgentsTable
 	MetadataTable.ForeignKeys[0].RefTable = AgentsTable

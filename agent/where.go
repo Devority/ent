@@ -1927,6 +1927,29 @@ func HasMonitorsWith(preds ...predicate.Monitor) predicate.Agent {
 	})
 }
 
+// HasGraphicscards applies the HasEdge predicate on the "graphicscards" edge.
+func HasGraphicscards() predicate.Agent {
+	return predicate.Agent(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, GraphicscardsTable, GraphicscardsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasGraphicscardsWith applies the HasEdge predicate on the "graphicscards" edge with a given conditions (other predicates).
+func HasGraphicscardsWith(preds ...predicate.GraphicsCard) predicate.Agent {
+	return predicate.Agent(func(s *sql.Selector) {
+		step := newGraphicscardsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasShares applies the HasEdge predicate on the "shares" edge.
 func HasShares() predicate.Agent {
 	return predicate.Agent(func(s *sql.Selector) {

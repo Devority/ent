@@ -93,6 +93,8 @@ const (
 	EdgeApps = "apps"
 	// EdgeMonitors holds the string denoting the monitors edge name in mutations.
 	EdgeMonitors = "monitors"
+	// EdgeGraphicscards holds the string denoting the graphicscards edge name in mutations.
+	EdgeGraphicscards = "graphicscards"
 	// EdgeShares holds the string denoting the shares edge name in mutations.
 	EdgeShares = "shares"
 	// EdgePrinters holds the string denoting the printers edge name in mutations.
@@ -139,6 +141,8 @@ const (
 	AppFieldID = "id"
 	// MonitorFieldID holds the string denoting the ID field of the Monitor.
 	MonitorFieldID = "id"
+	// GraphicsCardFieldID holds the string denoting the ID field of the GraphicsCard.
+	GraphicsCardFieldID = "id"
 	// ShareFieldID holds the string denoting the ID field of the Share.
 	ShareFieldID = "id"
 	// PrinterFieldID holds the string denoting the ID field of the Printer.
@@ -232,6 +236,13 @@ const (
 	MonitorsInverseTable = "monitors"
 	// MonitorsColumn is the table column denoting the monitors relation/edge.
 	MonitorsColumn = "agent_monitors"
+	// GraphicscardsTable is the table that holds the graphicscards relation/edge.
+	GraphicscardsTable = "graphics_cards"
+	// GraphicscardsInverseTable is the table name for the GraphicsCard entity.
+	// It exists in this package in order to avoid circular dependency with the "graphicscard" package.
+	GraphicscardsInverseTable = "graphics_cards"
+	// GraphicscardsColumn is the table column denoting the graphicscards relation/edge.
+	GraphicscardsColumn = "agent_graphicscards"
 	// SharesTable is the table that holds the shares relation/edge.
 	SharesTable = "shares"
 	// SharesInverseTable is the table name for the Share entity.
@@ -747,6 +758,20 @@ func ByMonitors(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
+// ByGraphicscardsCount orders the results by graphicscards count.
+func ByGraphicscardsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newGraphicscardsStep(), opts...)
+	}
+}
+
+// ByGraphicscards orders the results by graphicscards terms.
+func ByGraphicscards(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newGraphicscardsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // BySharesCount orders the results by shares count.
 func BySharesCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -989,6 +1014,13 @@ func newMonitorsStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(MonitorsInverseTable, MonitorFieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, MonitorsTable, MonitorsColumn),
+	)
+}
+func newGraphicscardsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(GraphicscardsInverseTable, GraphicsCardFieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, GraphicscardsTable, GraphicscardsColumn),
 	)
 }
 func newSharesStep() *sqlgraph.Step {

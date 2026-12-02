@@ -18,6 +18,7 @@ import (
 	"github.com/open-uem/ent/computer"
 	"github.com/open-uem/ent/deployment"
 	"github.com/open-uem/ent/firewall"
+	"github.com/open-uem/ent/graphicscard"
 	"github.com/open-uem/ent/logicaldisk"
 	"github.com/open-uem/ent/memoryslot"
 	"github.com/open-uem/ent/metadata"
@@ -613,6 +614,21 @@ func (ac *AgentCreate) AddMonitors(m ...*Monitor) *AgentCreate {
 		ids[i] = m[i].ID
 	}
 	return ac.AddMonitorIDs(ids...)
+}
+
+// AddGraphicscardIDs adds the "graphicscards" edge to the GraphicsCard entity by IDs.
+func (ac *AgentCreate) AddGraphicscardIDs(ids ...int) *AgentCreate {
+	ac.mutation.AddGraphicscardIDs(ids...)
+	return ac
+}
+
+// AddGraphicscards adds the "graphicscards" edges to the GraphicsCard entity.
+func (ac *AgentCreate) AddGraphicscards(g ...*GraphicsCard) *AgentCreate {
+	ids := make([]int, len(g))
+	for i := range g {
+		ids[i] = g[i].ID
+	}
+	return ac.AddGraphicscardIDs(ids...)
 }
 
 // AddShareIDs adds the "shares" edge to the Share entity by IDs.
@@ -1301,6 +1317,22 @@ func (ac *AgentCreate) createSpec() (*Agent, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(monitor.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := ac.mutation.GraphicscardsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   agent.GraphicscardsTable,
+			Columns: []string{agent.GraphicscardsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(graphicscard.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {
