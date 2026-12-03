@@ -27,6 +27,7 @@ import (
 	"github.com/open-uem/ent/netbird"
 	"github.com/open-uem/ent/networkadapter"
 	"github.com/open-uem/ent/operatingsystem"
+	"github.com/open-uem/ent/pendingupdate"
 	"github.com/open-uem/ent/physicaldisk"
 	"github.com/open-uem/ent/printer"
 	"github.com/open-uem/ent/profileissue"
@@ -37,6 +38,7 @@ import (
 	"github.com/open-uem/ent/tag"
 	"github.com/open-uem/ent/tpm"
 	"github.com/open-uem/ent/update"
+	"github.com/open-uem/ent/windowsupdateinstall"
 	"github.com/open-uem/ent/wingetconfigexclusion"
 )
 
@@ -705,6 +707,36 @@ func (ac *AgentCreate) AddDeployments(d ...*Deployment) *AgentCreate {
 		ids[i] = d[i].ID
 	}
 	return ac.AddDeploymentIDs(ids...)
+}
+
+// AddWindowsupdateinstallIDs adds the "windowsupdateinstalls" edge to the WindowsUpdateInstall entity by IDs.
+func (ac *AgentCreate) AddWindowsupdateinstallIDs(ids ...int) *AgentCreate {
+	ac.mutation.AddWindowsupdateinstallIDs(ids...)
+	return ac
+}
+
+// AddWindowsupdateinstalls adds the "windowsupdateinstalls" edges to the WindowsUpdateInstall entity.
+func (ac *AgentCreate) AddWindowsupdateinstalls(w ...*WindowsUpdateInstall) *AgentCreate {
+	ids := make([]int, len(w))
+	for i := range w {
+		ids[i] = w[i].ID
+	}
+	return ac.AddWindowsupdateinstallIDs(ids...)
+}
+
+// AddPendingUpdateIDs adds the "pending_updates" edge to the PendingUpdate entity by IDs.
+func (ac *AgentCreate) AddPendingUpdateIDs(ids ...int) *AgentCreate {
+	ac.mutation.AddPendingUpdateIDs(ids...)
+	return ac
+}
+
+// AddPendingUpdates adds the "pending_updates" edges to the PendingUpdate entity.
+func (ac *AgentCreate) AddPendingUpdates(p ...*PendingUpdate) *AgentCreate {
+	ids := make([]int, len(p))
+	for i := range p {
+		ids[i] = p[i].ID
+	}
+	return ac.AddPendingUpdateIDs(ids...)
 }
 
 // AddUpdateIDs adds the "updates" edge to the Update entity by IDs.
@@ -1429,6 +1461,38 @@ func (ac *AgentCreate) createSpec() (*Agent, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(deployment.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := ac.mutation.WindowsupdateinstallsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   agent.WindowsupdateinstallsTable,
+			Columns: []string{agent.WindowsupdateinstallsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(windowsupdateinstall.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := ac.mutation.PendingUpdatesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   agent.PendingUpdatesTable,
+			Columns: []string{agent.PendingUpdatesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(pendingupdate.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {

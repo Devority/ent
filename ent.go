@@ -31,6 +31,7 @@ import (
 	"github.com/open-uem/ent/networkadapter"
 	"github.com/open-uem/ent/operatingsystem"
 	"github.com/open-uem/ent/orgmetadata"
+	"github.com/open-uem/ent/pendingupdate"
 	"github.com/open-uem/ent/physicaldisk"
 	"github.com/open-uem/ent/printer"
 	"github.com/open-uem/ent/profile"
@@ -53,6 +54,7 @@ import (
 	"github.com/open-uem/ent/tpm"
 	"github.com/open-uem/ent/update"
 	"github.com/open-uem/ent/user"
+	"github.com/open-uem/ent/windowsupdateinstall"
 	"github.com/open-uem/ent/wingetconfigexclusion"
 )
 
@@ -133,6 +135,7 @@ func checkColumn(table, column string) error {
 			networkadapter.Table:        networkadapter.ValidColumn,
 			operatingsystem.Table:       operatingsystem.ValidColumn,
 			orgmetadata.Table:           orgmetadata.ValidColumn,
+			pendingupdate.Table:         pendingupdate.ValidColumn,
 			physicaldisk.Table:          physicaldisk.ValidColumn,
 			printer.Table:               printer.ValidColumn,
 			profile.Table:               profile.ValidColumn,
@@ -155,6 +158,7 @@ func checkColumn(table, column string) error {
 			tenant.Table:                tenant.ValidColumn,
 			update.Table:                update.ValidColumn,
 			user.Table:                  user.ValidColumn,
+			windowsupdateinstall.Table:  windowsupdateinstall.ValidColumn,
 			wingetconfigexclusion.Table: wingetconfigexclusion.ValidColumn,
 		})
 	})

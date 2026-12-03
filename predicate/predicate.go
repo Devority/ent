@@ -63,6 +63,9 @@ type OperatingSystem func(*sql.Selector)
 // OrgMetadata is the predicate function for orgmetadata builders.
 type OrgMetadata func(*sql.Selector)
 
+// PendingUpdate is the predicate function for pendingupdate builders.
+type PendingUpdate func(*sql.Selector)
+
 // PhysicalDisk is the predicate function for physicaldisk builders.
 type PhysicalDisk func(*sql.Selector)
 
@@ -128,6 +131,9 @@ type Update func(*sql.Selector)
 
 // User is the predicate function for user builders.
 type User func(*sql.Selector)
+
+// WindowsUpdateInstall is the predicate function for windowsupdateinstall builders.
+type WindowsUpdateInstall func(*sql.Selector)
 
 // WingetConfigExclusion is the predicate function for wingetconfigexclusion builders.
 type WingetConfigExclusion func(*sql.Selector)

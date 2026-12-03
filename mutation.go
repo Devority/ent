@@ -31,6 +31,7 @@ import (
 	"github.com/open-uem/ent/networkadapter"
 	"github.com/open-uem/ent/operatingsystem"
 	"github.com/open-uem/ent/orgmetadata"
+	"github.com/open-uem/ent/pendingupdate"
 	"github.com/open-uem/ent/physicaldisk"
 	"github.com/open-uem/ent/predicate"
 	"github.com/open-uem/ent/printer"
@@ -54,6 +55,7 @@ import (
 	"github.com/open-uem/ent/tpm"
 	"github.com/open-uem/ent/update"
 	"github.com/open-uem/ent/user"
+	"github.com/open-uem/ent/windowsupdateinstall"
 	"github.com/open-uem/ent/wingetconfigexclusion"
 )
 
@@ -85,6 +87,7 @@ const (
 	TypeNetworkAdapter        = "NetworkAdapter"
 	TypeOperatingSystem       = "OperatingSystem"
 	TypeOrgMetadata           = "OrgMetadata"
+	TypePendingUpdate         = "PendingUpdate"
 	TypePhysicalDisk          = "PhysicalDisk"
 	TypePrinter               = "Printer"
 	TypeProfile               = "Profile"
@@ -107,116 +110,123 @@ const (
 	TypeTenant                = "Tenant"
 	TypeUpdate                = "Update"
 	TypeUser                  = "User"
+	TypeWindowsUpdateInstall  = "WindowsUpdateInstall"
 	TypeWingetConfigExclusion = "WingetConfigExclusion"
 )
 
 // AgentMutation represents an operation that mutates the Agent nodes in the graph.
 type AgentMutation struct {
 	config
-	op                         Op
-	typ                        string
-	id                         *string
-	os                         *string
-	hostname                   *string
-	ip                         *string
-	mac                        *string
-	first_contact              *time.Time
-	last_contact               *time.Time
-	vnc                        *string
-	notes                      *string
-	update_task_status         *string
-	update_task_description    *string
-	update_task_result         *string
-	update_task_execution      *time.Time
-	update_task_version        *string
-	vnc_proxy_port             *string
-	sftp_port                  *string
-	agent_status               *agent.AgentStatus
-	certificate_ready          *bool
-	restart_required           *bool
-	is_remote                  *bool
-	debug_mode                 *bool
-	sftp_service               *bool
-	remote_assistance          *bool
-	settings_modified          *time.Time
-	description                *string
-	nickname                   *string
-	endpoint_type              *agent.EndpointType
-	has_rustdesk               *bool
-	is_wayland                 *bool
-	is_flatpak_rustdesk        *bool
-	wan                        *string
-	clearedFields              map[string]struct{}
-	computer                   *int
-	clearedcomputer            bool
-	operatingsystem            *int
-	clearedoperatingsystem     bool
-	systemupdate               *int
-	clearedsystemupdate        bool
-	antivirus                  *int
-	clearedantivirus           bool
-	firewall                   *int
-	clearedfirewall            bool
-	tpm                        *int
-	clearedtpm                 bool
-	logicaldisks               map[int]struct{}
-	removedlogicaldisks        map[int]struct{}
-	clearedlogicaldisks        bool
-	apps                       map[int]struct{}
-	removedapps                map[int]struct{}
-	clearedapps                bool
-	monitors                   map[int]struct{}
-	removedmonitors            map[int]struct{}
-	clearedmonitors            bool
-	loggedonusers              map[int]struct{}
-	removedloggedonusers       map[int]struct{}
-	clearedloggedonusers       bool
-	graphicscards              map[int]struct{}
-	removedgraphicscards       map[int]struct{}
-	clearedgraphicscards       bool
-	shares                     map[int]struct{}
-	removedshares              map[int]struct{}
-	clearedshares              bool
-	printers                   map[int]struct{}
-	removedprinters            map[int]struct{}
-	clearedprinters            bool
-	networkadapters            map[int]struct{}
-	removednetworkadapters     map[int]struct{}
-	clearednetworkadapters     bool
-	deployments                map[int]struct{}
-	removeddeployments         map[int]struct{}
-	cleareddeployments         bool
-	updates                    map[int]struct{}
-	removedupdates             map[int]struct{}
-	clearedupdates             bool
-	tags                       map[int]struct{}
-	removedtags                map[int]struct{}
-	clearedtags                bool
-	metadata                   map[int]struct{}
-	removedmetadata            map[int]struct{}
-	clearedmetadata            bool
-	wingetcfgexclusions        map[int]struct{}
-	removedwingetcfgexclusions map[int]struct{}
-	clearedwingetcfgexclusions bool
-	memoryslots                map[int]struct{}
-	removedmemoryslots         map[int]struct{}
-	clearedmemoryslots         bool
-	release                    *int
-	clearedrelease             bool
-	profileissue               map[int]struct{}
-	removedprofileissue        map[int]struct{}
-	clearedprofileissue        bool
-	site                       map[int]struct{}
-	removedsite                map[int]struct{}
-	clearedsite                bool
-	physicaldisks              map[int]struct{}
-	removedphysicaldisks       map[int]struct{}
-	clearedphysicaldisks       bool
-	netbird                    *int
-	clearednetbird             bool
-	done                       bool
-	oldValue                   func(context.Context) (*Agent, error)
-	predicates                 []predicate.Agent
+	op                           Op
+	typ                          string
+	id                           *string
+	os                           *string
+	hostname                     *string
+	ip                           *string
+	mac                          *string
+	first_contact                *time.Time
+	last_contact                 *time.Time
+	vnc                          *string
+	notes                        *string
+	update_task_status           *string
+	update_task_description      *string
+	update_task_result           *string
+	update_task_execution        *time.Time
+	update_task_version          *string
+	vnc_proxy_port               *string
+	sftp_port                    *string
+	agent_status                 *agent.AgentStatus
+	certificate_ready            *bool
+	restart_required             *bool
+	is_remote                    *bool
+	debug_mode                   *bool
+	sftp_service                 *bool
+	remote_assistance            *bool
+	settings_modified            *time.Time
+	description                  *string
+	nickname                     *string
+	endpoint_type                *agent.EndpointType
+	has_rustdesk                 *bool
+	is_wayland                   *bool
+	is_flatpak_rustdesk          *bool
+	wan                          *string
+	clearedFields                map[string]struct{}
+	computer                     *int
+	clearedcomputer              bool
+	operatingsystem              *int
+	clearedoperatingsystem       bool
+	systemupdate                 *int
+	clearedsystemupdate          bool
+	antivirus                    *int
+	clearedantivirus             bool
+	firewall                     *int
+	clearedfirewall              bool
+	tpm                          *int
+	clearedtpm                   bool
+	logicaldisks                 map[int]struct{}
+	removedlogicaldisks          map[int]struct{}
+	clearedlogicaldisks          bool
+	apps                         map[int]struct{}
+	removedapps                  map[int]struct{}
+	clearedapps                  bool
+	monitors                     map[int]struct{}
+	removedmonitors              map[int]struct{}
+	clearedmonitors              bool
+	loggedonusers                map[int]struct{}
+	removedloggedonusers         map[int]struct{}
+	clearedloggedonusers         bool
+	graphicscards                map[int]struct{}
+	removedgraphicscards         map[int]struct{}
+	clearedgraphicscards         bool
+	shares                       map[int]struct{}
+	removedshares                map[int]struct{}
+	clearedshares                bool
+	printers                     map[int]struct{}
+	removedprinters              map[int]struct{}
+	clearedprinters              bool
+	networkadapters              map[int]struct{}
+	removednetworkadapters       map[int]struct{}
+	clearednetworkadapters       bool
+	deployments                  map[int]struct{}
+	removeddeployments           map[int]struct{}
+	cleareddeployments           bool
+	windowsupdateinstalls        map[int]struct{}
+	removedwindowsupdateinstalls map[int]struct{}
+	clearedwindowsupdateinstalls bool
+	pending_updates              map[int]struct{}
+	removedpending_updates       map[int]struct{}
+	clearedpending_updates       bool
+	updates                      map[int]struct{}
+	removedupdates               map[int]struct{}
+	clearedupdates               bool
+	tags                         map[int]struct{}
+	removedtags                  map[int]struct{}
+	clearedtags                  bool
+	metadata                     map[int]struct{}
+	removedmetadata              map[int]struct{}
+	clearedmetadata              bool
+	wingetcfgexclusions          map[int]struct{}
+	removedwingetcfgexclusions   map[int]struct{}
+	clearedwingetcfgexclusions   bool
+	memoryslots                  map[int]struct{}
+	removedmemoryslots           map[int]struct{}
+	clearedmemoryslots           bool
+	release                      *int
+	clearedrelease               bool
+	profileissue                 map[int]struct{}
+	removedprofileissue          map[int]struct{}
+	clearedprofileissue          bool
+	site                         map[int]struct{}
+	removedsite                  map[int]struct{}
+	clearedsite                  bool
+	physicaldisks                map[int]struct{}
+	removedphysicaldisks         map[int]struct{}
+	clearedphysicaldisks         bool
+	netbird                      *int
+	clearednetbird               bool
+	done                         bool
+	oldValue                     func(context.Context) (*Agent, error)
+	predicates                   []predicate.Agent
 }
 
 var _ ent.Mutation = (*AgentMutation)(nil)
@@ -2448,6 +2458,114 @@ func (m *AgentMutation) ResetDeployments() {
 	m.removeddeployments = nil
 }
 
+// AddWindowsupdateinstallIDs adds the "windowsupdateinstalls" edge to the WindowsUpdateInstall entity by ids.
+func (m *AgentMutation) AddWindowsupdateinstallIDs(ids ...int) {
+	if m.windowsupdateinstalls == nil {
+		m.windowsupdateinstalls = make(map[int]struct{})
+	}
+	for i := range ids {
+		m.windowsupdateinstalls[ids[i]] = struct{}{}
+	}
+}
+
+// ClearWindowsupdateinstalls clears the "windowsupdateinstalls" edge to the WindowsUpdateInstall entity.
+func (m *AgentMutation) ClearWindowsupdateinstalls() {
+	m.clearedwindowsupdateinstalls = true
+}
+
+// WindowsupdateinstallsCleared reports if the "windowsupdateinstalls" edge to the WindowsUpdateInstall entity was cleared.
+func (m *AgentMutation) WindowsupdateinstallsCleared() bool {
+	return m.clearedwindowsupdateinstalls
+}
+
+// RemoveWindowsupdateinstallIDs removes the "windowsupdateinstalls" edge to the WindowsUpdateInstall entity by IDs.
+func (m *AgentMutation) RemoveWindowsupdateinstallIDs(ids ...int) {
+	if m.removedwindowsupdateinstalls == nil {
+		m.removedwindowsupdateinstalls = make(map[int]struct{})
+	}
+	for i := range ids {
+		delete(m.windowsupdateinstalls, ids[i])
+		m.removedwindowsupdateinstalls[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedWindowsupdateinstalls returns the removed IDs of the "windowsupdateinstalls" edge to the WindowsUpdateInstall entity.
+func (m *AgentMutation) RemovedWindowsupdateinstallsIDs() (ids []int) {
+	for id := range m.removedwindowsupdateinstalls {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// WindowsupdateinstallsIDs returns the "windowsupdateinstalls" edge IDs in the mutation.
+func (m *AgentMutation) WindowsupdateinstallsIDs() (ids []int) {
+	for id := range m.windowsupdateinstalls {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetWindowsupdateinstalls resets all changes to the "windowsupdateinstalls" edge.
+func (m *AgentMutation) ResetWindowsupdateinstalls() {
+	m.windowsupdateinstalls = nil
+	m.clearedwindowsupdateinstalls = false
+	m.removedwindowsupdateinstalls = nil
+}
+
+// AddPendingUpdateIDs adds the "pending_updates" edge to the PendingUpdate entity by ids.
+func (m *AgentMutation) AddPendingUpdateIDs(ids ...int) {
+	if m.pending_updates == nil {
+		m.pending_updates = make(map[int]struct{})
+	}
+	for i := range ids {
+		m.pending_updates[ids[i]] = struct{}{}
+	}
+}
+
+// ClearPendingUpdates clears the "pending_updates" edge to the PendingUpdate entity.
+func (m *AgentMutation) ClearPendingUpdates() {
+	m.clearedpending_updates = true
+}
+
+// PendingUpdatesCleared reports if the "pending_updates" edge to the PendingUpdate entity was cleared.
+func (m *AgentMutation) PendingUpdatesCleared() bool {
+	return m.clearedpending_updates
+}
+
+// RemovePendingUpdateIDs removes the "pending_updates" edge to the PendingUpdate entity by IDs.
+func (m *AgentMutation) RemovePendingUpdateIDs(ids ...int) {
+	if m.removedpending_updates == nil {
+		m.removedpending_updates = make(map[int]struct{})
+	}
+	for i := range ids {
+		delete(m.pending_updates, ids[i])
+		m.removedpending_updates[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedPendingUpdates returns the removed IDs of the "pending_updates" edge to the PendingUpdate entity.
+func (m *AgentMutation) RemovedPendingUpdatesIDs() (ids []int) {
+	for id := range m.removedpending_updates {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// PendingUpdatesIDs returns the "pending_updates" edge IDs in the mutation.
+func (m *AgentMutation) PendingUpdatesIDs() (ids []int) {
+	for id := range m.pending_updates {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetPendingUpdates resets all changes to the "pending_updates" edge.
+func (m *AgentMutation) ResetPendingUpdates() {
+	m.pending_updates = nil
+	m.clearedpending_updates = false
+	m.removedpending_updates = nil
+}
+
 // AddUpdateIDs adds the "updates" edge to the Update entity by ids.
 func (m *AgentMutation) AddUpdateIDs(ids ...int) {
 	if m.updates == nil {
@@ -3737,7 +3855,7 @@ func (m *AgentMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *AgentMutation) AddedEdges() []string {
-	edges := make([]string, 0, 25)
+	edges := make([]string, 0, 27)
 	if m.computer != nil {
 		edges = append(edges, agent.EdgeComputer)
 	}
@@ -3782,6 +3900,12 @@ func (m *AgentMutation) AddedEdges() []string {
 	}
 	if m.deployments != nil {
 		edges = append(edges, agent.EdgeDeployments)
+	}
+	if m.windowsupdateinstalls != nil {
+		edges = append(edges, agent.EdgeWindowsupdateinstalls)
+	}
+	if m.pending_updates != nil {
+		edges = append(edges, agent.EdgePendingUpdates)
 	}
 	if m.updates != nil {
 		edges = append(edges, agent.EdgeUpdates)
@@ -3898,6 +4022,18 @@ func (m *AgentMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case agent.EdgeWindowsupdateinstalls:
+		ids := make([]ent.Value, 0, len(m.windowsupdateinstalls))
+		for id := range m.windowsupdateinstalls {
+			ids = append(ids, id)
+		}
+		return ids
+	case agent.EdgePendingUpdates:
+		ids := make([]ent.Value, 0, len(m.pending_updates))
+		for id := range m.pending_updates {
+			ids = append(ids, id)
+		}
+		return ids
 	case agent.EdgeUpdates:
 		ids := make([]ent.Value, 0, len(m.updates))
 		for id := range m.updates {
@@ -3960,7 +4096,7 @@ func (m *AgentMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *AgentMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 25)
+	edges := make([]string, 0, 27)
 	if m.removedlogicaldisks != nil {
 		edges = append(edges, agent.EdgeLogicaldisks)
 	}
@@ -3987,6 +4123,12 @@ func (m *AgentMutation) RemovedEdges() []string {
 	}
 	if m.removeddeployments != nil {
 		edges = append(edges, agent.EdgeDeployments)
+	}
+	if m.removedwindowsupdateinstalls != nil {
+		edges = append(edges, agent.EdgeWindowsupdateinstalls)
+	}
+	if m.removedpending_updates != nil {
+		edges = append(edges, agent.EdgePendingUpdates)
 	}
 	if m.removedupdates != nil {
 		edges = append(edges, agent.EdgeUpdates)
@@ -4073,6 +4215,18 @@ func (m *AgentMutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case agent.EdgeWindowsupdateinstalls:
+		ids := make([]ent.Value, 0, len(m.removedwindowsupdateinstalls))
+		for id := range m.removedwindowsupdateinstalls {
+			ids = append(ids, id)
+		}
+		return ids
+	case agent.EdgePendingUpdates:
+		ids := make([]ent.Value, 0, len(m.removedpending_updates))
+		for id := range m.removedpending_updates {
+			ids = append(ids, id)
+		}
+		return ids
 	case agent.EdgeUpdates:
 		ids := make([]ent.Value, 0, len(m.removedupdates))
 		for id := range m.removedupdates {
@@ -4127,7 +4281,7 @@ func (m *AgentMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *AgentMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 25)
+	edges := make([]string, 0, 27)
 	if m.clearedcomputer {
 		edges = append(edges, agent.EdgeComputer)
 	}
@@ -4172,6 +4326,12 @@ func (m *AgentMutation) ClearedEdges() []string {
 	}
 	if m.cleareddeployments {
 		edges = append(edges, agent.EdgeDeployments)
+	}
+	if m.clearedwindowsupdateinstalls {
+		edges = append(edges, agent.EdgeWindowsupdateinstalls)
+	}
+	if m.clearedpending_updates {
+		edges = append(edges, agent.EdgePendingUpdates)
 	}
 	if m.clearedupdates {
 		edges = append(edges, agent.EdgeUpdates)
@@ -4240,6 +4400,10 @@ func (m *AgentMutation) EdgeCleared(name string) bool {
 		return m.clearednetworkadapters
 	case agent.EdgeDeployments:
 		return m.cleareddeployments
+	case agent.EdgeWindowsupdateinstalls:
+		return m.clearedwindowsupdateinstalls
+	case agent.EdgePendingUpdates:
+		return m.clearedpending_updates
 	case agent.EdgeUpdates:
 		return m.clearedupdates
 	case agent.EdgeTags:
@@ -4344,6 +4508,12 @@ func (m *AgentMutation) ResetEdge(name string) error {
 		return nil
 	case agent.EdgeDeployments:
 		m.ResetDeployments()
+		return nil
+	case agent.EdgeWindowsupdateinstalls:
+		m.ResetWindowsupdateinstalls()
+		return nil
+	case agent.EdgePendingUpdates:
+		m.ResetPendingUpdates()
 		return nil
 	case agent.EdgeUpdates:
 		m.ResetUpdates()
@@ -18738,6 +18908,731 @@ func (m *OrgMetadataMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown OrgMetadata edge %s", name)
 }
 
+// PendingUpdateMutation represents an operation that mutates the PendingUpdate nodes in the graph.
+type PendingUpdateMutation struct {
+	config
+	op                 Op
+	typ                string
+	id                 *int
+	title              *string
+	kb_article_ids     *string
+	is_downloaded      *bool
+	update_id          *string
+	revision_number    *int
+	addrevision_number *int
+	clearedFields      map[string]struct{}
+	owner              *string
+	clearedowner       bool
+	done               bool
+	oldValue           func(context.Context) (*PendingUpdate, error)
+	predicates         []predicate.PendingUpdate
+}
+
+var _ ent.Mutation = (*PendingUpdateMutation)(nil)
+
+// pendingupdateOption allows management of the mutation configuration using functional options.
+type pendingupdateOption func(*PendingUpdateMutation)
+
+// newPendingUpdateMutation creates new mutation for the PendingUpdate entity.
+func newPendingUpdateMutation(c config, op Op, opts ...pendingupdateOption) *PendingUpdateMutation {
+	m := &PendingUpdateMutation{
+		config:        c,
+		op:            op,
+		typ:           TypePendingUpdate,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withPendingUpdateID sets the ID field of the mutation.
+func withPendingUpdateID(id int) pendingupdateOption {
+	return func(m *PendingUpdateMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *PendingUpdate
+		)
+		m.oldValue = func(ctx context.Context) (*PendingUpdate, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().PendingUpdate.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withPendingUpdate sets the old PendingUpdate of the mutation.
+func withPendingUpdate(node *PendingUpdate) pendingupdateOption {
+	return func(m *PendingUpdateMutation) {
+		m.oldValue = func(context.Context) (*PendingUpdate, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m PendingUpdateMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m PendingUpdateMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *PendingUpdateMutation) ID() (id int, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *PendingUpdateMutation) IDs(ctx context.Context) ([]int, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().PendingUpdate.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetTitle sets the "title" field.
+func (m *PendingUpdateMutation) SetTitle(s string) {
+	m.title = &s
+}
+
+// Title returns the value of the "title" field in the mutation.
+func (m *PendingUpdateMutation) Title() (r string, exists bool) {
+	v := m.title
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTitle returns the old "title" field's value of the PendingUpdate entity.
+// If the PendingUpdate object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PendingUpdateMutation) OldTitle(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTitle is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTitle requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTitle: %w", err)
+	}
+	return oldValue.Title, nil
+}
+
+// ResetTitle resets all changes to the "title" field.
+func (m *PendingUpdateMutation) ResetTitle() {
+	m.title = nil
+}
+
+// SetKBArticleIds sets the "kb_article_ids" field.
+func (m *PendingUpdateMutation) SetKBArticleIds(s string) {
+	m.kb_article_ids = &s
+}
+
+// KBArticleIds returns the value of the "kb_article_ids" field in the mutation.
+func (m *PendingUpdateMutation) KBArticleIds() (r string, exists bool) {
+	v := m.kb_article_ids
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldKBArticleIds returns the old "kb_article_ids" field's value of the PendingUpdate entity.
+// If the PendingUpdate object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PendingUpdateMutation) OldKBArticleIds(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldKBArticleIds is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldKBArticleIds requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldKBArticleIds: %w", err)
+	}
+	return oldValue.KBArticleIds, nil
+}
+
+// ClearKBArticleIds clears the value of the "kb_article_ids" field.
+func (m *PendingUpdateMutation) ClearKBArticleIds() {
+	m.kb_article_ids = nil
+	m.clearedFields[pendingupdate.FieldKBArticleIds] = struct{}{}
+}
+
+// KBArticleIdsCleared returns if the "kb_article_ids" field was cleared in this mutation.
+func (m *PendingUpdateMutation) KBArticleIdsCleared() bool {
+	_, ok := m.clearedFields[pendingupdate.FieldKBArticleIds]
+	return ok
+}
+
+// ResetKBArticleIds resets all changes to the "kb_article_ids" field.
+func (m *PendingUpdateMutation) ResetKBArticleIds() {
+	m.kb_article_ids = nil
+	delete(m.clearedFields, pendingupdate.FieldKBArticleIds)
+}
+
+// SetIsDownloaded sets the "is_downloaded" field.
+func (m *PendingUpdateMutation) SetIsDownloaded(b bool) {
+	m.is_downloaded = &b
+}
+
+// IsDownloaded returns the value of the "is_downloaded" field in the mutation.
+func (m *PendingUpdateMutation) IsDownloaded() (r bool, exists bool) {
+	v := m.is_downloaded
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIsDownloaded returns the old "is_downloaded" field's value of the PendingUpdate entity.
+// If the PendingUpdate object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PendingUpdateMutation) OldIsDownloaded(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIsDownloaded is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIsDownloaded requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIsDownloaded: %w", err)
+	}
+	return oldValue.IsDownloaded, nil
+}
+
+// ClearIsDownloaded clears the value of the "is_downloaded" field.
+func (m *PendingUpdateMutation) ClearIsDownloaded() {
+	m.is_downloaded = nil
+	m.clearedFields[pendingupdate.FieldIsDownloaded] = struct{}{}
+}
+
+// IsDownloadedCleared returns if the "is_downloaded" field was cleared in this mutation.
+func (m *PendingUpdateMutation) IsDownloadedCleared() bool {
+	_, ok := m.clearedFields[pendingupdate.FieldIsDownloaded]
+	return ok
+}
+
+// ResetIsDownloaded resets all changes to the "is_downloaded" field.
+func (m *PendingUpdateMutation) ResetIsDownloaded() {
+	m.is_downloaded = nil
+	delete(m.clearedFields, pendingupdate.FieldIsDownloaded)
+}
+
+// SetUpdateID sets the "update_id" field.
+func (m *PendingUpdateMutation) SetUpdateID(s string) {
+	m.update_id = &s
+}
+
+// UpdateID returns the value of the "update_id" field in the mutation.
+func (m *PendingUpdateMutation) UpdateID() (r string, exists bool) {
+	v := m.update_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdateID returns the old "update_id" field's value of the PendingUpdate entity.
+// If the PendingUpdate object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PendingUpdateMutation) OldUpdateID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdateID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdateID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdateID: %w", err)
+	}
+	return oldValue.UpdateID, nil
+}
+
+// ClearUpdateID clears the value of the "update_id" field.
+func (m *PendingUpdateMutation) ClearUpdateID() {
+	m.update_id = nil
+	m.clearedFields[pendingupdate.FieldUpdateID] = struct{}{}
+}
+
+// UpdateIDCleared returns if the "update_id" field was cleared in this mutation.
+func (m *PendingUpdateMutation) UpdateIDCleared() bool {
+	_, ok := m.clearedFields[pendingupdate.FieldUpdateID]
+	return ok
+}
+
+// ResetUpdateID resets all changes to the "update_id" field.
+func (m *PendingUpdateMutation) ResetUpdateID() {
+	m.update_id = nil
+	delete(m.clearedFields, pendingupdate.FieldUpdateID)
+}
+
+// SetRevisionNumber sets the "revision_number" field.
+func (m *PendingUpdateMutation) SetRevisionNumber(i int) {
+	m.revision_number = &i
+	m.addrevision_number = nil
+}
+
+// RevisionNumber returns the value of the "revision_number" field in the mutation.
+func (m *PendingUpdateMutation) RevisionNumber() (r int, exists bool) {
+	v := m.revision_number
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRevisionNumber returns the old "revision_number" field's value of the PendingUpdate entity.
+// If the PendingUpdate object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PendingUpdateMutation) OldRevisionNumber(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRevisionNumber is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRevisionNumber requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRevisionNumber: %w", err)
+	}
+	return oldValue.RevisionNumber, nil
+}
+
+// AddRevisionNumber adds i to the "revision_number" field.
+func (m *PendingUpdateMutation) AddRevisionNumber(i int) {
+	if m.addrevision_number != nil {
+		*m.addrevision_number += i
+	} else {
+		m.addrevision_number = &i
+	}
+}
+
+// AddedRevisionNumber returns the value that was added to the "revision_number" field in this mutation.
+func (m *PendingUpdateMutation) AddedRevisionNumber() (r int, exists bool) {
+	v := m.addrevision_number
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearRevisionNumber clears the value of the "revision_number" field.
+func (m *PendingUpdateMutation) ClearRevisionNumber() {
+	m.revision_number = nil
+	m.addrevision_number = nil
+	m.clearedFields[pendingupdate.FieldRevisionNumber] = struct{}{}
+}
+
+// RevisionNumberCleared returns if the "revision_number" field was cleared in this mutation.
+func (m *PendingUpdateMutation) RevisionNumberCleared() bool {
+	_, ok := m.clearedFields[pendingupdate.FieldRevisionNumber]
+	return ok
+}
+
+// ResetRevisionNumber resets all changes to the "revision_number" field.
+func (m *PendingUpdateMutation) ResetRevisionNumber() {
+	m.revision_number = nil
+	m.addrevision_number = nil
+	delete(m.clearedFields, pendingupdate.FieldRevisionNumber)
+}
+
+// SetOwnerID sets the "owner" edge to the Agent entity by id.
+func (m *PendingUpdateMutation) SetOwnerID(id string) {
+	m.owner = &id
+}
+
+// ClearOwner clears the "owner" edge to the Agent entity.
+func (m *PendingUpdateMutation) ClearOwner() {
+	m.clearedowner = true
+}
+
+// OwnerCleared reports if the "owner" edge to the Agent entity was cleared.
+func (m *PendingUpdateMutation) OwnerCleared() bool {
+	return m.clearedowner
+}
+
+// OwnerID returns the "owner" edge ID in the mutation.
+func (m *PendingUpdateMutation) OwnerID() (id string, exists bool) {
+	if m.owner != nil {
+		return *m.owner, true
+	}
+	return
+}
+
+// OwnerIDs returns the "owner" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// OwnerID instead. It exists only for internal usage by the builders.
+func (m *PendingUpdateMutation) OwnerIDs() (ids []string) {
+	if id := m.owner; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetOwner resets all changes to the "owner" edge.
+func (m *PendingUpdateMutation) ResetOwner() {
+	m.owner = nil
+	m.clearedowner = false
+}
+
+// Where appends a list predicates to the PendingUpdateMutation builder.
+func (m *PendingUpdateMutation) Where(ps ...predicate.PendingUpdate) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the PendingUpdateMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *PendingUpdateMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.PendingUpdate, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *PendingUpdateMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *PendingUpdateMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (PendingUpdate).
+func (m *PendingUpdateMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *PendingUpdateMutation) Fields() []string {
+	fields := make([]string, 0, 5)
+	if m.title != nil {
+		fields = append(fields, pendingupdate.FieldTitle)
+	}
+	if m.kb_article_ids != nil {
+		fields = append(fields, pendingupdate.FieldKBArticleIds)
+	}
+	if m.is_downloaded != nil {
+		fields = append(fields, pendingupdate.FieldIsDownloaded)
+	}
+	if m.update_id != nil {
+		fields = append(fields, pendingupdate.FieldUpdateID)
+	}
+	if m.revision_number != nil {
+		fields = append(fields, pendingupdate.FieldRevisionNumber)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *PendingUpdateMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case pendingupdate.FieldTitle:
+		return m.Title()
+	case pendingupdate.FieldKBArticleIds:
+		return m.KBArticleIds()
+	case pendingupdate.FieldIsDownloaded:
+		return m.IsDownloaded()
+	case pendingupdate.FieldUpdateID:
+		return m.UpdateID()
+	case pendingupdate.FieldRevisionNumber:
+		return m.RevisionNumber()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *PendingUpdateMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case pendingupdate.FieldTitle:
+		return m.OldTitle(ctx)
+	case pendingupdate.FieldKBArticleIds:
+		return m.OldKBArticleIds(ctx)
+	case pendingupdate.FieldIsDownloaded:
+		return m.OldIsDownloaded(ctx)
+	case pendingupdate.FieldUpdateID:
+		return m.OldUpdateID(ctx)
+	case pendingupdate.FieldRevisionNumber:
+		return m.OldRevisionNumber(ctx)
+	}
+	return nil, fmt.Errorf("unknown PendingUpdate field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PendingUpdateMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case pendingupdate.FieldTitle:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTitle(v)
+		return nil
+	case pendingupdate.FieldKBArticleIds:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetKBArticleIds(v)
+		return nil
+	case pendingupdate.FieldIsDownloaded:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIsDownloaded(v)
+		return nil
+	case pendingupdate.FieldUpdateID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdateID(v)
+		return nil
+	case pendingupdate.FieldRevisionNumber:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRevisionNumber(v)
+		return nil
+	}
+	return fmt.Errorf("unknown PendingUpdate field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *PendingUpdateMutation) AddedFields() []string {
+	var fields []string
+	if m.addrevision_number != nil {
+		fields = append(fields, pendingupdate.FieldRevisionNumber)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *PendingUpdateMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case pendingupdate.FieldRevisionNumber:
+		return m.AddedRevisionNumber()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PendingUpdateMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case pendingupdate.FieldRevisionNumber:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddRevisionNumber(v)
+		return nil
+	}
+	return fmt.Errorf("unknown PendingUpdate numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *PendingUpdateMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(pendingupdate.FieldKBArticleIds) {
+		fields = append(fields, pendingupdate.FieldKBArticleIds)
+	}
+	if m.FieldCleared(pendingupdate.FieldIsDownloaded) {
+		fields = append(fields, pendingupdate.FieldIsDownloaded)
+	}
+	if m.FieldCleared(pendingupdate.FieldUpdateID) {
+		fields = append(fields, pendingupdate.FieldUpdateID)
+	}
+	if m.FieldCleared(pendingupdate.FieldRevisionNumber) {
+		fields = append(fields, pendingupdate.FieldRevisionNumber)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *PendingUpdateMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *PendingUpdateMutation) ClearField(name string) error {
+	switch name {
+	case pendingupdate.FieldKBArticleIds:
+		m.ClearKBArticleIds()
+		return nil
+	case pendingupdate.FieldIsDownloaded:
+		m.ClearIsDownloaded()
+		return nil
+	case pendingupdate.FieldUpdateID:
+		m.ClearUpdateID()
+		return nil
+	case pendingupdate.FieldRevisionNumber:
+		m.ClearRevisionNumber()
+		return nil
+	}
+	return fmt.Errorf("unknown PendingUpdate nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *PendingUpdateMutation) ResetField(name string) error {
+	switch name {
+	case pendingupdate.FieldTitle:
+		m.ResetTitle()
+		return nil
+	case pendingupdate.FieldKBArticleIds:
+		m.ResetKBArticleIds()
+		return nil
+	case pendingupdate.FieldIsDownloaded:
+		m.ResetIsDownloaded()
+		return nil
+	case pendingupdate.FieldUpdateID:
+		m.ResetUpdateID()
+		return nil
+	case pendingupdate.FieldRevisionNumber:
+		m.ResetRevisionNumber()
+		return nil
+	}
+	return fmt.Errorf("unknown PendingUpdate field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *PendingUpdateMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.owner != nil {
+		edges = append(edges, pendingupdate.EdgeOwner)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *PendingUpdateMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case pendingupdate.EdgeOwner:
+		if id := m.owner; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *PendingUpdateMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *PendingUpdateMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *PendingUpdateMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.clearedowner {
+		edges = append(edges, pendingupdate.EdgeOwner)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *PendingUpdateMutation) EdgeCleared(name string) bool {
+	switch name {
+	case pendingupdate.EdgeOwner:
+		return m.clearedowner
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *PendingUpdateMutation) ClearEdge(name string) error {
+	switch name {
+	case pendingupdate.EdgeOwner:
+		m.ClearOwner()
+		return nil
+	}
+	return fmt.Errorf("unknown PendingUpdate unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *PendingUpdateMutation) ResetEdge(name string) error {
+	switch name {
+	case pendingupdate.EdgeOwner:
+		m.ResetOwner()
+		return nil
+	}
+	return fmt.Errorf("unknown PendingUpdate edge %s", name)
+}
+
 // PhysicalDiskMutation represents an operation that mutates the PhysicalDisk nodes in the graph.
 type PhysicalDiskMutation struct {
 	config
@@ -32307,6 +33202,7 @@ type SystemUpdateMutation struct {
 	last_install         *time.Time
 	last_search          *time.Time
 	pending_updates      *bool
+	reboot_required      *bool
 	clearedFields        map[string]struct{}
 	owner                *string
 	clearedowner         bool
@@ -32557,6 +33453,42 @@ func (m *SystemUpdateMutation) ResetPendingUpdates() {
 	m.pending_updates = nil
 }
 
+// SetRebootRequired sets the "reboot_required" field.
+func (m *SystemUpdateMutation) SetRebootRequired(b bool) {
+	m.reboot_required = &b
+}
+
+// RebootRequired returns the value of the "reboot_required" field in the mutation.
+func (m *SystemUpdateMutation) RebootRequired() (r bool, exists bool) {
+	v := m.reboot_required
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRebootRequired returns the old "reboot_required" field's value of the SystemUpdate entity.
+// If the SystemUpdate object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SystemUpdateMutation) OldRebootRequired(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRebootRequired is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRebootRequired requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRebootRequired: %w", err)
+	}
+	return oldValue.RebootRequired, nil
+}
+
+// ResetRebootRequired resets all changes to the "reboot_required" field.
+func (m *SystemUpdateMutation) ResetRebootRequired() {
+	m.reboot_required = nil
+}
+
 // SetOwnerID sets the "owner" edge to the Agent entity by id.
 func (m *SystemUpdateMutation) SetOwnerID(id string) {
 	m.owner = &id
@@ -32630,7 +33562,7 @@ func (m *SystemUpdateMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *SystemUpdateMutation) Fields() []string {
-	fields := make([]string, 0, 4)
+	fields := make([]string, 0, 5)
 	if m.system_update_status != nil {
 		fields = append(fields, systemupdate.FieldSystemUpdateStatus)
 	}
@@ -32642,6 +33574,9 @@ func (m *SystemUpdateMutation) Fields() []string {
 	}
 	if m.pending_updates != nil {
 		fields = append(fields, systemupdate.FieldPendingUpdates)
+	}
+	if m.reboot_required != nil {
+		fields = append(fields, systemupdate.FieldRebootRequired)
 	}
 	return fields
 }
@@ -32659,6 +33594,8 @@ func (m *SystemUpdateMutation) Field(name string) (ent.Value, bool) {
 		return m.LastSearch()
 	case systemupdate.FieldPendingUpdates:
 		return m.PendingUpdates()
+	case systemupdate.FieldRebootRequired:
+		return m.RebootRequired()
 	}
 	return nil, false
 }
@@ -32676,6 +33613,8 @@ func (m *SystemUpdateMutation) OldField(ctx context.Context, name string) (ent.V
 		return m.OldLastSearch(ctx)
 	case systemupdate.FieldPendingUpdates:
 		return m.OldPendingUpdates(ctx)
+	case systemupdate.FieldRebootRequired:
+		return m.OldRebootRequired(ctx)
 	}
 	return nil, fmt.Errorf("unknown SystemUpdate field %s", name)
 }
@@ -32712,6 +33651,13 @@ func (m *SystemUpdateMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetPendingUpdates(v)
+		return nil
+	case systemupdate.FieldRebootRequired:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRebootRequired(v)
 		return nil
 	}
 	return fmt.Errorf("unknown SystemUpdate field %s", name)
@@ -32773,6 +33719,9 @@ func (m *SystemUpdateMutation) ResetField(name string) error {
 		return nil
 	case systemupdate.FieldPendingUpdates:
 		m.ResetPendingUpdates()
+		return nil
+	case systemupdate.FieldRebootRequired:
+		m.ResetRebootRequired()
 		return nil
 	}
 	return fmt.Errorf("unknown SystemUpdate field %s", name)
@@ -45806,6 +46755,802 @@ func (m *UserMutation) ResetEdge(name string) error {
 		return nil
 	}
 	return fmt.Errorf("unknown User edge %s", name)
+}
+
+// WindowsUpdateInstallMutation represents an operation that mutates the WindowsUpdateInstall nodes in the graph.
+type WindowsUpdateInstallMutation struct {
+	config
+	op              Op
+	typ             string
+	id              *int
+	update_id       *string
+	title           *string
+	kb              *string
+	success         *bool
+	error           *string
+	reboot_required *bool
+	installed_at    *time.Time
+	clearedFields   map[string]struct{}
+	owner           *string
+	clearedowner    bool
+	done            bool
+	oldValue        func(context.Context) (*WindowsUpdateInstall, error)
+	predicates      []predicate.WindowsUpdateInstall
+}
+
+var _ ent.Mutation = (*WindowsUpdateInstallMutation)(nil)
+
+// windowsupdateinstallOption allows management of the mutation configuration using functional options.
+type windowsupdateinstallOption func(*WindowsUpdateInstallMutation)
+
+// newWindowsUpdateInstallMutation creates new mutation for the WindowsUpdateInstall entity.
+func newWindowsUpdateInstallMutation(c config, op Op, opts ...windowsupdateinstallOption) *WindowsUpdateInstallMutation {
+	m := &WindowsUpdateInstallMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeWindowsUpdateInstall,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withWindowsUpdateInstallID sets the ID field of the mutation.
+func withWindowsUpdateInstallID(id int) windowsupdateinstallOption {
+	return func(m *WindowsUpdateInstallMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *WindowsUpdateInstall
+		)
+		m.oldValue = func(ctx context.Context) (*WindowsUpdateInstall, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().WindowsUpdateInstall.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withWindowsUpdateInstall sets the old WindowsUpdateInstall of the mutation.
+func withWindowsUpdateInstall(node *WindowsUpdateInstall) windowsupdateinstallOption {
+	return func(m *WindowsUpdateInstallMutation) {
+		m.oldValue = func(context.Context) (*WindowsUpdateInstall, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m WindowsUpdateInstallMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m WindowsUpdateInstallMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *WindowsUpdateInstallMutation) ID() (id int, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *WindowsUpdateInstallMutation) IDs(ctx context.Context) ([]int, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().WindowsUpdateInstall.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetUpdateID sets the "update_id" field.
+func (m *WindowsUpdateInstallMutation) SetUpdateID(s string) {
+	m.update_id = &s
+}
+
+// UpdateID returns the value of the "update_id" field in the mutation.
+func (m *WindowsUpdateInstallMutation) UpdateID() (r string, exists bool) {
+	v := m.update_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdateID returns the old "update_id" field's value of the WindowsUpdateInstall entity.
+// If the WindowsUpdateInstall object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WindowsUpdateInstallMutation) OldUpdateID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdateID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdateID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdateID: %w", err)
+	}
+	return oldValue.UpdateID, nil
+}
+
+// ClearUpdateID clears the value of the "update_id" field.
+func (m *WindowsUpdateInstallMutation) ClearUpdateID() {
+	m.update_id = nil
+	m.clearedFields[windowsupdateinstall.FieldUpdateID] = struct{}{}
+}
+
+// UpdateIDCleared returns if the "update_id" field was cleared in this mutation.
+func (m *WindowsUpdateInstallMutation) UpdateIDCleared() bool {
+	_, ok := m.clearedFields[windowsupdateinstall.FieldUpdateID]
+	return ok
+}
+
+// ResetUpdateID resets all changes to the "update_id" field.
+func (m *WindowsUpdateInstallMutation) ResetUpdateID() {
+	m.update_id = nil
+	delete(m.clearedFields, windowsupdateinstall.FieldUpdateID)
+}
+
+// SetTitle sets the "title" field.
+func (m *WindowsUpdateInstallMutation) SetTitle(s string) {
+	m.title = &s
+}
+
+// Title returns the value of the "title" field in the mutation.
+func (m *WindowsUpdateInstallMutation) Title() (r string, exists bool) {
+	v := m.title
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTitle returns the old "title" field's value of the WindowsUpdateInstall entity.
+// If the WindowsUpdateInstall object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WindowsUpdateInstallMutation) OldTitle(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTitle is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTitle requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTitle: %w", err)
+	}
+	return oldValue.Title, nil
+}
+
+// ResetTitle resets all changes to the "title" field.
+func (m *WindowsUpdateInstallMutation) ResetTitle() {
+	m.title = nil
+}
+
+// SetKB sets the "kb" field.
+func (m *WindowsUpdateInstallMutation) SetKB(s string) {
+	m.kb = &s
+}
+
+// KB returns the value of the "kb" field in the mutation.
+func (m *WindowsUpdateInstallMutation) KB() (r string, exists bool) {
+	v := m.kb
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldKB returns the old "kb" field's value of the WindowsUpdateInstall entity.
+// If the WindowsUpdateInstall object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WindowsUpdateInstallMutation) OldKB(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldKB is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldKB requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldKB: %w", err)
+	}
+	return oldValue.KB, nil
+}
+
+// ClearKB clears the value of the "kb" field.
+func (m *WindowsUpdateInstallMutation) ClearKB() {
+	m.kb = nil
+	m.clearedFields[windowsupdateinstall.FieldKB] = struct{}{}
+}
+
+// KBCleared returns if the "kb" field was cleared in this mutation.
+func (m *WindowsUpdateInstallMutation) KBCleared() bool {
+	_, ok := m.clearedFields[windowsupdateinstall.FieldKB]
+	return ok
+}
+
+// ResetKB resets all changes to the "kb" field.
+func (m *WindowsUpdateInstallMutation) ResetKB() {
+	m.kb = nil
+	delete(m.clearedFields, windowsupdateinstall.FieldKB)
+}
+
+// SetSuccess sets the "success" field.
+func (m *WindowsUpdateInstallMutation) SetSuccess(b bool) {
+	m.success = &b
+}
+
+// Success returns the value of the "success" field in the mutation.
+func (m *WindowsUpdateInstallMutation) Success() (r bool, exists bool) {
+	v := m.success
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSuccess returns the old "success" field's value of the WindowsUpdateInstall entity.
+// If the WindowsUpdateInstall object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WindowsUpdateInstallMutation) OldSuccess(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSuccess is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSuccess requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSuccess: %w", err)
+	}
+	return oldValue.Success, nil
+}
+
+// ResetSuccess resets all changes to the "success" field.
+func (m *WindowsUpdateInstallMutation) ResetSuccess() {
+	m.success = nil
+}
+
+// SetError sets the "error" field.
+func (m *WindowsUpdateInstallMutation) SetError(s string) {
+	m.error = &s
+}
+
+// Error returns the value of the "error" field in the mutation.
+func (m *WindowsUpdateInstallMutation) Error() (r string, exists bool) {
+	v := m.error
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldError returns the old "error" field's value of the WindowsUpdateInstall entity.
+// If the WindowsUpdateInstall object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WindowsUpdateInstallMutation) OldError(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldError is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldError requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldError: %w", err)
+	}
+	return oldValue.Error, nil
+}
+
+// ClearError clears the value of the "error" field.
+func (m *WindowsUpdateInstallMutation) ClearError() {
+	m.error = nil
+	m.clearedFields[windowsupdateinstall.FieldError] = struct{}{}
+}
+
+// ErrorCleared returns if the "error" field was cleared in this mutation.
+func (m *WindowsUpdateInstallMutation) ErrorCleared() bool {
+	_, ok := m.clearedFields[windowsupdateinstall.FieldError]
+	return ok
+}
+
+// ResetError resets all changes to the "error" field.
+func (m *WindowsUpdateInstallMutation) ResetError() {
+	m.error = nil
+	delete(m.clearedFields, windowsupdateinstall.FieldError)
+}
+
+// SetRebootRequired sets the "reboot_required" field.
+func (m *WindowsUpdateInstallMutation) SetRebootRequired(b bool) {
+	m.reboot_required = &b
+}
+
+// RebootRequired returns the value of the "reboot_required" field in the mutation.
+func (m *WindowsUpdateInstallMutation) RebootRequired() (r bool, exists bool) {
+	v := m.reboot_required
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRebootRequired returns the old "reboot_required" field's value of the WindowsUpdateInstall entity.
+// If the WindowsUpdateInstall object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WindowsUpdateInstallMutation) OldRebootRequired(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRebootRequired is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRebootRequired requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRebootRequired: %w", err)
+	}
+	return oldValue.RebootRequired, nil
+}
+
+// ResetRebootRequired resets all changes to the "reboot_required" field.
+func (m *WindowsUpdateInstallMutation) ResetRebootRequired() {
+	m.reboot_required = nil
+}
+
+// SetInstalledAt sets the "installed_at" field.
+func (m *WindowsUpdateInstallMutation) SetInstalledAt(t time.Time) {
+	m.installed_at = &t
+}
+
+// InstalledAt returns the value of the "installed_at" field in the mutation.
+func (m *WindowsUpdateInstallMutation) InstalledAt() (r time.Time, exists bool) {
+	v := m.installed_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldInstalledAt returns the old "installed_at" field's value of the WindowsUpdateInstall entity.
+// If the WindowsUpdateInstall object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WindowsUpdateInstallMutation) OldInstalledAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldInstalledAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldInstalledAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldInstalledAt: %w", err)
+	}
+	return oldValue.InstalledAt, nil
+}
+
+// ClearInstalledAt clears the value of the "installed_at" field.
+func (m *WindowsUpdateInstallMutation) ClearInstalledAt() {
+	m.installed_at = nil
+	m.clearedFields[windowsupdateinstall.FieldInstalledAt] = struct{}{}
+}
+
+// InstalledAtCleared returns if the "installed_at" field was cleared in this mutation.
+func (m *WindowsUpdateInstallMutation) InstalledAtCleared() bool {
+	_, ok := m.clearedFields[windowsupdateinstall.FieldInstalledAt]
+	return ok
+}
+
+// ResetInstalledAt resets all changes to the "installed_at" field.
+func (m *WindowsUpdateInstallMutation) ResetInstalledAt() {
+	m.installed_at = nil
+	delete(m.clearedFields, windowsupdateinstall.FieldInstalledAt)
+}
+
+// SetOwnerID sets the "owner" edge to the Agent entity by id.
+func (m *WindowsUpdateInstallMutation) SetOwnerID(id string) {
+	m.owner = &id
+}
+
+// ClearOwner clears the "owner" edge to the Agent entity.
+func (m *WindowsUpdateInstallMutation) ClearOwner() {
+	m.clearedowner = true
+}
+
+// OwnerCleared reports if the "owner" edge to the Agent entity was cleared.
+func (m *WindowsUpdateInstallMutation) OwnerCleared() bool {
+	return m.clearedowner
+}
+
+// OwnerID returns the "owner" edge ID in the mutation.
+func (m *WindowsUpdateInstallMutation) OwnerID() (id string, exists bool) {
+	if m.owner != nil {
+		return *m.owner, true
+	}
+	return
+}
+
+// OwnerIDs returns the "owner" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// OwnerID instead. It exists only for internal usage by the builders.
+func (m *WindowsUpdateInstallMutation) OwnerIDs() (ids []string) {
+	if id := m.owner; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetOwner resets all changes to the "owner" edge.
+func (m *WindowsUpdateInstallMutation) ResetOwner() {
+	m.owner = nil
+	m.clearedowner = false
+}
+
+// Where appends a list predicates to the WindowsUpdateInstallMutation builder.
+func (m *WindowsUpdateInstallMutation) Where(ps ...predicate.WindowsUpdateInstall) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the WindowsUpdateInstallMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *WindowsUpdateInstallMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.WindowsUpdateInstall, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *WindowsUpdateInstallMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *WindowsUpdateInstallMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (WindowsUpdateInstall).
+func (m *WindowsUpdateInstallMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *WindowsUpdateInstallMutation) Fields() []string {
+	fields := make([]string, 0, 7)
+	if m.update_id != nil {
+		fields = append(fields, windowsupdateinstall.FieldUpdateID)
+	}
+	if m.title != nil {
+		fields = append(fields, windowsupdateinstall.FieldTitle)
+	}
+	if m.kb != nil {
+		fields = append(fields, windowsupdateinstall.FieldKB)
+	}
+	if m.success != nil {
+		fields = append(fields, windowsupdateinstall.FieldSuccess)
+	}
+	if m.error != nil {
+		fields = append(fields, windowsupdateinstall.FieldError)
+	}
+	if m.reboot_required != nil {
+		fields = append(fields, windowsupdateinstall.FieldRebootRequired)
+	}
+	if m.installed_at != nil {
+		fields = append(fields, windowsupdateinstall.FieldInstalledAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *WindowsUpdateInstallMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case windowsupdateinstall.FieldUpdateID:
+		return m.UpdateID()
+	case windowsupdateinstall.FieldTitle:
+		return m.Title()
+	case windowsupdateinstall.FieldKB:
+		return m.KB()
+	case windowsupdateinstall.FieldSuccess:
+		return m.Success()
+	case windowsupdateinstall.FieldError:
+		return m.Error()
+	case windowsupdateinstall.FieldRebootRequired:
+		return m.RebootRequired()
+	case windowsupdateinstall.FieldInstalledAt:
+		return m.InstalledAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *WindowsUpdateInstallMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case windowsupdateinstall.FieldUpdateID:
+		return m.OldUpdateID(ctx)
+	case windowsupdateinstall.FieldTitle:
+		return m.OldTitle(ctx)
+	case windowsupdateinstall.FieldKB:
+		return m.OldKB(ctx)
+	case windowsupdateinstall.FieldSuccess:
+		return m.OldSuccess(ctx)
+	case windowsupdateinstall.FieldError:
+		return m.OldError(ctx)
+	case windowsupdateinstall.FieldRebootRequired:
+		return m.OldRebootRequired(ctx)
+	case windowsupdateinstall.FieldInstalledAt:
+		return m.OldInstalledAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown WindowsUpdateInstall field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *WindowsUpdateInstallMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case windowsupdateinstall.FieldUpdateID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdateID(v)
+		return nil
+	case windowsupdateinstall.FieldTitle:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTitle(v)
+		return nil
+	case windowsupdateinstall.FieldKB:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetKB(v)
+		return nil
+	case windowsupdateinstall.FieldSuccess:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSuccess(v)
+		return nil
+	case windowsupdateinstall.FieldError:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetError(v)
+		return nil
+	case windowsupdateinstall.FieldRebootRequired:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRebootRequired(v)
+		return nil
+	case windowsupdateinstall.FieldInstalledAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetInstalledAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown WindowsUpdateInstall field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *WindowsUpdateInstallMutation) AddedFields() []string {
+	return nil
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *WindowsUpdateInstallMutation) AddedField(name string) (ent.Value, bool) {
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *WindowsUpdateInstallMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown WindowsUpdateInstall numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *WindowsUpdateInstallMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(windowsupdateinstall.FieldUpdateID) {
+		fields = append(fields, windowsupdateinstall.FieldUpdateID)
+	}
+	if m.FieldCleared(windowsupdateinstall.FieldKB) {
+		fields = append(fields, windowsupdateinstall.FieldKB)
+	}
+	if m.FieldCleared(windowsupdateinstall.FieldError) {
+		fields = append(fields, windowsupdateinstall.FieldError)
+	}
+	if m.FieldCleared(windowsupdateinstall.FieldInstalledAt) {
+		fields = append(fields, windowsupdateinstall.FieldInstalledAt)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *WindowsUpdateInstallMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *WindowsUpdateInstallMutation) ClearField(name string) error {
+	switch name {
+	case windowsupdateinstall.FieldUpdateID:
+		m.ClearUpdateID()
+		return nil
+	case windowsupdateinstall.FieldKB:
+		m.ClearKB()
+		return nil
+	case windowsupdateinstall.FieldError:
+		m.ClearError()
+		return nil
+	case windowsupdateinstall.FieldInstalledAt:
+		m.ClearInstalledAt()
+		return nil
+	}
+	return fmt.Errorf("unknown WindowsUpdateInstall nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *WindowsUpdateInstallMutation) ResetField(name string) error {
+	switch name {
+	case windowsupdateinstall.FieldUpdateID:
+		m.ResetUpdateID()
+		return nil
+	case windowsupdateinstall.FieldTitle:
+		m.ResetTitle()
+		return nil
+	case windowsupdateinstall.FieldKB:
+		m.ResetKB()
+		return nil
+	case windowsupdateinstall.FieldSuccess:
+		m.ResetSuccess()
+		return nil
+	case windowsupdateinstall.FieldError:
+		m.ResetError()
+		return nil
+	case windowsupdateinstall.FieldRebootRequired:
+		m.ResetRebootRequired()
+		return nil
+	case windowsupdateinstall.FieldInstalledAt:
+		m.ResetInstalledAt()
+		return nil
+	}
+	return fmt.Errorf("unknown WindowsUpdateInstall field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *WindowsUpdateInstallMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.owner != nil {
+		edges = append(edges, windowsupdateinstall.EdgeOwner)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *WindowsUpdateInstallMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case windowsupdateinstall.EdgeOwner:
+		if id := m.owner; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *WindowsUpdateInstallMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *WindowsUpdateInstallMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *WindowsUpdateInstallMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.clearedowner {
+		edges = append(edges, windowsupdateinstall.EdgeOwner)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *WindowsUpdateInstallMutation) EdgeCleared(name string) bool {
+	switch name {
+	case windowsupdateinstall.EdgeOwner:
+		return m.clearedowner
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *WindowsUpdateInstallMutation) ClearEdge(name string) error {
+	switch name {
+	case windowsupdateinstall.EdgeOwner:
+		m.ClearOwner()
+		return nil
+	}
+	return fmt.Errorf("unknown WindowsUpdateInstall unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *WindowsUpdateInstallMutation) ResetEdge(name string) error {
+	switch name {
+	case windowsupdateinstall.EdgeOwner:
+		m.ResetOwner()
+		return nil
+	}
+	return fmt.Errorf("unknown WindowsUpdateInstall edge %s", name)
 }
 
 // WingetConfigExclusionMutation represents an operation that mutates the WingetConfigExclusion nodes in the graph.
