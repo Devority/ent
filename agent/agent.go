@@ -99,6 +99,8 @@ const (
 	EdgeDeployments = "deployments"
 	// EdgeWindowsupdateinstalls holds the string denoting the windowsupdateinstalls edge name in mutations.
 	EdgeWindowsupdateinstalls = "windowsupdateinstalls"
+	// EdgePendingUpdates holds the string denoting the pending_updates edge name in mutations.
+	EdgePendingUpdates = "pending_updates"
 	// EdgeUpdates holds the string denoting the updates edge name in mutations.
 	EdgeUpdates = "updates"
 	// EdgeTags holds the string denoting the tags edge name in mutations.
@@ -143,6 +145,8 @@ const (
 	DeploymentFieldID = "id"
 	// WindowsUpdateInstallFieldID holds the string denoting the ID field of the WindowsUpdateInstall.
 	WindowsUpdateInstallFieldID = "id"
+	// PendingUpdateFieldID holds the string denoting the ID field of the PendingUpdate.
+	PendingUpdateFieldID = "id"
 	// UpdateFieldID holds the string denoting the ID field of the Update.
 	UpdateFieldID = "id"
 	// TagFieldID holds the string denoting the ID field of the Tag.
@@ -249,6 +253,13 @@ const (
 	WindowsupdateinstallsInverseTable = "windows_update_installs"
 	// WindowsupdateinstallsColumn is the table column denoting the windowsupdateinstalls relation/edge.
 	WindowsupdateinstallsColumn = "agent_windowsupdateinstalls"
+	// PendingUpdatesTable is the table that holds the pending_updates relation/edge.
+	PendingUpdatesTable = "pending_updates"
+	// PendingUpdatesInverseTable is the table name for the PendingUpdate entity.
+	// It exists in this package in order to avoid circular dependency with the "pendingupdate" package.
+	PendingUpdatesInverseTable = "pending_updates"
+	// PendingUpdatesColumn is the table column denoting the pending_updates relation/edge.
+	PendingUpdatesColumn = "agent_pending_updates"
 	// UpdatesTable is the table that holds the updates relation/edge.
 	UpdatesTable = "updates"
 	// UpdatesInverseTable is the table name for the Update entity.
@@ -792,6 +803,20 @@ func ByWindowsupdateinstalls(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOp
 	}
 }
 
+// ByPendingUpdatesCount orders the results by pending_updates count.
+func ByPendingUpdatesCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newPendingUpdatesStep(), opts...)
+	}
+}
+
+// ByPendingUpdates orders the results by pending_updates terms.
+func ByPendingUpdates(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newPendingUpdatesStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByUpdatesCount orders the results by updates count.
 func ByUpdatesCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -999,6 +1024,13 @@ func newWindowsupdateinstallsStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(WindowsupdateinstallsInverseTable, WindowsUpdateInstallFieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, WindowsupdateinstallsTable, WindowsupdateinstallsColumn),
+	)
+}
+func newPendingUpdatesStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(PendingUpdatesInverseTable, PendingUpdateFieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, PendingUpdatesTable, PendingUpdatesColumn),
 	)
 }
 func newUpdatesStep() *sqlgraph.Step {
